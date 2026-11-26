@@ -1,0 +1,53 @@
+package com.example.fillup.data.db
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
+import androidx.sqlite.db.SupportSQLiteDatabase
+import com.example.fillup.data.model.Chapter
+import com.example.fillup.data.model.Goal
+import com.example.fillup.data.model.GoalGroup
+import com.example.fillup.data.model.Todo
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+@Database(
+    entities = [GoalGroup::class, Goal::class, Chapter::class, Todo::class],
+    version = 1,
+    exportSchema = true,
+)
+@TypeConverters(Converters::class)
+abstract class FillUpDatabase : RoomDatabase() {
+    abstract fun groupDao(): GroupDao
+    abstract fun goalDao(): GoalDao
+    abstract fun chapterDao(): ChapterDao
+    abstract fun todoDao(): TodoDao
+
+    companion object {
+        private const val DB_NAME = "fillup.db"
+
+        @Volatile
+        private var instance: FillUpDatabase? = null
+
+        /**
+         * @param seedScope DB 파일이 처음 만들어질 때 예시 데이터를 넣을 스코프.
+         *                  null 이면 빈 DB 로 시작한다.
+         */
+        fun getInstance(context: Context, seedScope: CoroutineScope? = null): FillUpDatabase =
+            instance ?: synchronized(this) {
+                instance ?: build(context.applicationContext, seedScope).also { instance = it }
+            }
+
+        private fun build(context: Context, seedScope: CoroutineScope?): FillUpDatabase =
+            Room.databaseBuilder(context, FillUpDatabase::class.java, DB_NAME)
+                .addCallback(object : Callback() {
+                    override fun onCreate(db: SupportSQLiteDatabase) {
+                        // onCreate 는 최초 1회만 호출 → 재시작 시 예시 데이터가 중복되지 않는다.
+                        seedScope?.launch { SampleData.populate(getInstance(context)) }
+                    }
+                })
+                .build()
+    }
+}
