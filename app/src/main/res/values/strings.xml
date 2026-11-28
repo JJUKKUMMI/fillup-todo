@@ -1,3 +1,36 @@
 <resources>
     <string name="app_name">FillUp</string>
+    <string name="logo">FillUp.</string>
+
+    <!-- 하단 탭 -->
+    <string name="tab_home">홈</string>
+    <string name="tab_today">오늘</string>
+    <string name="tab_focus">집중</string>
+    <string name="tab_calendar">캘린더</string>
+    <string name="tab_stats">통계</string>
+    <string name="coming_soon">준비 중이에요</string>
+    <string name="coming_soon_desc">곧 이 화면도 채워질 거예요.</string>
+
+    <!-- 홈 -->
+    <string name="home_title">채워가는 오늘</string>
+    <string name="action_search">검색</string>
+    <string name="action_add_goal">목표 추가</string>
+    <string name="this_week">THIS WEEK</string>
+    <string name="weekly_done_unit">개 완료</string>
+    <string name="weekly_diff_up">지난주보다 +%d</string>
+    <string name="weekly_diff_down">지난주보다 %d</string>
+    <string name="weekly_diff_same">지난주와 같아요</string>
+    <string name="weekday_initials">MTWTFSS</string>
+    <string name="ungrouped">그룹 없음</string>
+    <string name="percent_format">%d%%</string>
+    <string name="goal_meta_done">%1$d / %2$d 완료</string>
+    <string name="goal_meta_due">%s 마감</string>
+    <string name="goal_no_chapters">챕터를 추가하면 바가 나뉘어요</string>
+    <string name="home_empty_title">아직 목표가 없어요</string>
+    <string name="home_empty_desc">+ 버튼으로 첫 목표를 만들고\n한 칸씩 채워 보세요.</string>
+    <string name="toggle_group">그룹 접기/펼치기</string>
+    <string name="next_step_goal_add">목표 추가 화면은 다음 단계에서 연결돼요</string>
+    <string name="next_step_goal_detail">「%s」 상세 화면은 다음 단계에서 연결돼요</string>
+
+    <string name="progress_content_description">진행률 %1$d퍼센트, %3$d칸 중 %2$d칸 완료</string>
 </resources>

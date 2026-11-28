@@ -1,0 +1,36 @@
+package com.example.fillup.data.db
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Update
+import com.example.fillup.data.model.Goal
+import com.example.fillup.data.model.GoalWithChapters
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface GoalDao {
+    /** 홈 화면: 보관되지 않은 모든 목표와 하위 트리. chapters/todos 가 바뀌어도 다시 emit 된다. */
+    @Transaction
+    @Query("SELECT * FROM goals WHERE is_archived = 0 ORDER BY sort_order, id")
+    fun observeActiveWithChapters(): Flow<List<GoalWithChapters>>
+
+    /** 목표 상세 화면 */
+    @Transaction
+    @Query("SELECT * FROM goals WHERE id = :goalId")
+    fun observeWithChapters(goalId: Long): Flow<GoalWithChapters?>
+
+    @Query("SELECT COALESCE(MAX(sort_order), -1) + 1 FROM goals WHERE group_id IS :groupId")
+    suspend fun nextSortOrder(groupId: Long?): Int
+
+    @Insert
+    suspend fun insert(goal: Goal): Long
+
+    @Update
+    suspend fun update(goal: Goal)
+
+    @Delete
+    suspend fun delete(goal: Goal)
+}

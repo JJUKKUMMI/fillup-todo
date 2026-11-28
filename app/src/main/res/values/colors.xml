@@ -1,5 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- ── FillUp 컬러 시스템 ───────────────────────── -->
+    <color name="primary">#FF6366F1</color>
+    <color name="primary_soft">#FFEEF0FE</color>   <!-- 선택 탭 / 강조 배경 -->
+    <color name="primary_dark">#FF4338CA</color>
+    <color name="background">#FFF8F7F5</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="surface2">#FFF1F0EE</color>
+    <color name="border">#FFE4E2DD</color>
+    <color name="text_primary">#FF1A1917</color>
+    <color name="text_sub">#FF6B6760</color>
+    <color name="text_muted">#FF9E9B96</color>
+    <color name="progress_bg">#FFE9E7E3</color>
+    <color name="hero_card">#FF1E1B3A</color>       <!-- 홈 '이번 주' 카드 -->
+    <color name="danger">#FFF43F5E</color>
+
+    <!-- ── 목표 색상 팔레트 (utils/GoalColors.kt 와 동일) ── -->
+    <color name="goal_indigo">#FF6366F1</color>
+    <color name="goal_violet">#FF8B5CF6</color>
+    <color name="goal_pink">#FFEC4899</color>
+    <color name="goal_rose">#FFF43F5E</color>
+    <color name="goal_orange">#FFF97316</color>
+    <color name="goal_yellow">#FFEAB308</color>
+    <color name="goal_green">#FF22C55E</color>
+    <color name="goal_teal">#FF14B8A6</color>
+    <color name="goal_blue">#FF3B82F6</color>
+    <color name="goal_cyan">#FF06B6D4</color>
+
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 </resources>

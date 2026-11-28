@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="FillProgressBar">
+        <!-- 바 높이 (기본 32dp) -->
+        <attr name="fpb_barHeight" format="dimension" />
+        <!-- 모서리 반경 상한 (기본 16dp, 바 높이의 절반을 넘지 않음) -->
+        <attr name="fpb_cornerRadius" format="dimension" />
+        <!-- 완료 칸 색 (보통 코드에서 목표 색으로 지정) -->
+        <attr name="fpb_fillColor" format="color" />
+        <!-- 빈 칸 배경 (기본 #E9E7E3) -->
+        <attr name="fpb_trackColor" format="color" />
+        <!-- 챕터 실선 / 할 일 점선 색 (기본 흰색) -->
+        <attr name="fpb_dividerColor" format="color" />
+        <attr name="fpb_showPercent" format="boolean" />
+        <attr name="fpb_percentTextSize" format="dimension" />
+        <!-- 지정하지 않으면 채움 색과 같은 색 -->
+        <attr name="fpb_percentTextColor" format="color" />
+    </declare-styleable>
+</resources>
