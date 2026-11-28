@@ -5,18 +5,22 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import com.example.fillup.databinding.ActivityMainBinding
+import com.example.fillup.ui.common.GoalNavigator
 import com.example.fillup.ui.common.PlaceholderFragment
+import com.example.fillup.ui.detail.GoalDetailFragment
 import com.example.fillup.ui.home.HomeFragment
 
 /**
  * 하단 탭 5개를 Fragment show/hide 로 전환한다.
  * replace 대신 show/hide 를 쓰면 탭을 오가도 스크롤 위치 등 화면 상태가 유지된다.
+ * 목표 상세는 현재 탭 위에 back stack 으로 쌓고, 그동안 하단 탭은 숨긴다.
  */
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), GoalNavigator {
 
     private lateinit var binding: ActivityMainBinding
 
@@ -56,6 +60,29 @@ class MainActivity : AppCompatActivity() {
         // 첫 실행: 홈 탭은 메뉴의 첫 항목이라 이미 선택 상태 → 프래그먼트만 붙인다.
         // 프로세스 복원 시에는 FragmentManager 가 show/hide 상태까지 복원한다.
         if (savedInstanceState == null) showTab(Tab.HOME)
+
+        supportFragmentManager.addOnBackStackChangedListener { updateBottomNavVisibility() }
+        updateBottomNavVisibility()
+    }
+
+    override fun openGoalDetail(goalId: Long, focusChapterId: Long?) {
+        val fm = supportFragmentManager
+        // 빠르게 두 번 눌러도 상세가 겹쳐 쌓이지 않도록
+        if (fm.findFragmentByTag(GoalDetailFragment.TAG) != null) return
+        fm.commit {
+            setReorderingAllowed(true)
+            setCustomAnimations(R.anim.slide_in_right, R.anim.fade_out, R.anim.fade_in, R.anim.slide_out_right)
+            Tab.entries.mapNotNull { fm.findFragmentByTag(it.tag) }.filterNot { it.isHidden }.forEach { hide(it) }
+            add(R.id.fragment_container, GoalDetailFragment.newInstance(goalId, focusChapterId), GoalDetailFragment.TAG)
+            addToBackStack(GoalDetailFragment.TAG)
+        }
+    }
+
+    /** 상세 화면이 떠 있는 동안에는 하단 탭을 숨긴다 */
+    private fun updateBottomNavVisibility() {
+        val showNav = supportFragmentManager.backStackEntryCount == 0
+        binding.bottomNav.isVisible = showNav
+        binding.bottomNavDivider.isVisible = showNav
     }
 
     private fun showTab(tab: Tab) {

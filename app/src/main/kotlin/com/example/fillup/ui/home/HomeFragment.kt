@@ -12,6 +12,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.fillup.R
 import com.example.fillup.data.model.Goal
 import com.example.fillup.databinding.FragmentHomeBinding
+import com.example.fillup.ui.common.GoalNavigator
+import com.example.fillup.ui.detail.GoalDetailFragment
 import com.example.fillup.utils.ProgressCell
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
@@ -22,6 +24,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
+
+    private var pendingMessage: String? = null
 
     private val headerAdapter = HomeHeaderAdapter()
     private val listAdapter = HomeAdapter(
@@ -44,6 +48,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         ) { _, result ->
             showMessage(getString(R.string.goal_added, GoalAddBottomSheet.titleFrom(result)))
         }
+        parentFragmentManager.setFragmentResultListener(
+            GoalDetailFragment.RESULT_GOAL_DELETED, viewLifecycleOwner,
+        ) { _, _ ->
+            showMessageWhenVisible(getString(R.string.goal_deleted))
+        }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -61,13 +70,27 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         GoalAddBottomSheet().show(childFragmentManager, GoalAddBottomSheet.TAG)
     }
 
-    // TODO(Phase 1-2): 목표 상세 화면 연결
-    private fun openGoalDetail(goal: Goal) =
-        showMessage(getString(R.string.next_step_goal_detail, goal.title))
+    private fun openGoalDetail(goal: Goal) {
+        (activity as? GoalNavigator)?.openGoalDetail(goal.id)
+    }
 
-    // TODO(Phase 1-2/1-3): 할 일 칸 → 할 일 상세, 할 일 없는 챕터 칸 → 목표 상세의 해당 챕터
-    @Suppress("UNUSED_PARAMETER")
-    private fun onProgressCellClick(goal: Goal, cell: ProgressCell) = openGoalDetail(goal)
+    /** 바의 칸을 누르면 목표 상세를 열고 그 칸의 챕터로 스크롤 */
+    private fun onProgressCellClick(goal: Goal, cell: ProgressCell) {
+        (activity as? GoalNavigator)?.openGoalDetail(goal.id, cell.chapterId)
+    }
+
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        if (!hidden) pendingMessage?.let {
+            pendingMessage = null
+            showMessage(it)
+        }
+    }
+
+    /** 상세 화면이 떠 있어 홈이 숨겨진 동안 온 알림은 홈이 다시 보일 때 띄운다 */
+    private fun showMessageWhenVisible(message: String) {
+        if (isHidden) pendingMessage = message else showMessage(message)
+    }
 
     private fun showMessage(message: String) {
         Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT)
