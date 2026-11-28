@@ -117,4 +117,14 @@ class FillUpRepository(private val db: FillUpDatabase) {
         todoDao.setCompleted(todoId, completed, if (completed) System.currentTimeMillis() else null)
 
     suspend fun deleteTodo(todo: Todo) = todoDao.delete(todo)
+
+    /** 삭제 되돌리기: 같은 id·정렬 순서로 다시 넣어서 원래 칸 위치로 복원한다 */
+    suspend fun restoreTodo(todo: Todo) {
+        todoDao.insert(todo)
+    }
+
+    suspend fun renameGoal(goal: Goal, title: String) = goalDao.update(goal.copy(title = title.trim()))
+
+    suspend fun renameChapter(chapter: Chapter, title: String) =
+        chapterDao.update(chapter.copy(title = title.trim()))
 }

@@ -68,6 +68,23 @@ class RepositoryTest {
         assertEquals(3, repo.suggestGoalColor(palette))
     }
 
+    @Test fun restoreTodo_putsItBackInSameCell() = runBlocking {
+        val goalId = repo.createGoal("목표", 0, GroupChoice.None, firstChapterTitle = "CH1")
+        val chapterId = repo.observeGoal(goalId).first()!!.chapters.single().chapter.id
+        (1..3).forEach { repo.addTodo(chapterId, "t$it") }
+        val middle = repo.observeGoal(goalId).first()!!.sortedChapters[0].sortedTodos[1]
+        repo.setTodoCompleted(middle.id, true)
+        val completed = repo.observeGoal(goalId).first()!!.sortedChapters[0].sortedTodos[1]
+
+        repo.deleteTodo(completed)
+        assertEquals(2, progressOf(goalId).totalCells)
+
+        repo.restoreTodo(completed)
+        // 같은 id·순서·완료 상태로 복원 → 가운데 칸만 다시 채워짐
+        assertEquals(listOf(false, true, false), progressOf(goalId).segments[0].cells.map { it.filled })
+        assertEquals(completed.id, progressOf(goalId).segments[0].cells[1].todoId)
+    }
+
     @Test fun fullScenario() = runBlocking {
         val groupId = repo.addGroup("2026년 2학기", 0)
         val goalId = repo.addGoal("네트워크 보안", 0, groupId, firstChapterTitle = "CH1")
