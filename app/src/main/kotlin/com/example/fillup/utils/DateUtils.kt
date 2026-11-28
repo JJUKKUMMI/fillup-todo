@@ -4,6 +4,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 /** minSdk 24 라 java.time 대신 Calendar 를 사용한다. */
 object DateUtils {
@@ -40,4 +41,28 @@ object DateUtils {
     /** 예: 12월 13일 */
     fun monthDay(time: Long): String =
         SimpleDateFormat("M월 d일", Locale.KOREAN).format(Date(time))
+
+    /** 예: 11월 26일 (목) */
+    fun monthDayWeek(time: Long): String =
+        SimpleDateFormat("M월 d일 (E)", Locale.KOREAN).format(Date(time))
+
+    /**
+     * MaterialDatePicker 는 날짜를 'UTC 자정' 으로 주고받는다.
+     * 앱은 마감일을 '현지 자정' 으로 저장하므로 연·월·일만 옮겨 담아 변환한다.
+     */
+    fun localMidnightToUtc(localMidnight: Long): Long {
+        val local = Calendar.getInstance().apply { timeInMillis = localMidnight }
+        return Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            clear()
+            set(local.get(Calendar.YEAR), local.get(Calendar.MONTH), local.get(Calendar.DAY_OF_MONTH))
+        }.timeInMillis
+    }
+
+    fun utcToLocalMidnight(utcMidnight: Long): Long {
+        val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { timeInMillis = utcMidnight }
+        return Calendar.getInstance().apply {
+            clear()
+            set(utc.get(Calendar.YEAR), utc.get(Calendar.MONTH), utc.get(Calendar.DAY_OF_MONTH))
+        }.timeInMillis
+    }
 }

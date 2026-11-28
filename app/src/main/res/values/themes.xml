@@ -138,6 +138,18 @@
         <item name="shapeAppearance">@style/ShapeAppearance.FillUp.Field</item>
     </style>
 
+    <!-- 우선순위 칩: 색은 코드에서 우선순위별로 지정 -->
+    <style name="Widget.FillUp.PriorityChip" parent="Widget.Material3.Chip.Filter">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipMinTouchTargetSize">48dp</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.FillUp.Circle</item>
+    </style>
+
     <!-- ── 텍스트 ─────────────────────────────────── -->
     <style name="TextAppearance.FillUp.FieldLabel" parent="TextAppearance.Material3.LabelLarge">
         <item name="android:textSize">13sp</item>

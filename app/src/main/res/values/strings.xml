@@ -99,7 +99,25 @@
     <string name="goal_delete_title">목표를 삭제할까요?</string>
     <string name="goal_delete_message">「%s」의 모든 챕터와 할 일이 함께 삭제돼요. 되돌릴 수 없어요.</string>
     <string name="goal_deleted">목표를 삭제했어요</string>
-    <string name="next_step_todo_detail">할 일 상세 화면은 다음 단계에서 연결돼요</string>
+
+    <!-- 할 일 상세 -->
+    <string name="todo_detail_title">할 일 상세</string>
+    <string name="todo_chapter_badge">CH%1$02d · %2$s</string>
+    <string name="todo_mark_complete">완료로 표시</string>
+    <string name="todo_completed">완료됨 · 눌러서 취소</string>
+    <string name="field_title">제목</string>
+    <string name="field_memo">메모</string>
+    <string name="field_memo_hint">자세한 내용을 적어 두세요</string>
+    <string name="field_due">마감일</string>
+    <string name="field_due_none">마감일 없음</string>
+    <string name="field_priority">우선순위</string>
+    <string name="action_clear_due">마감일 지우기</string>
+    <string name="priority_high">높음</string>
+    <string name="priority_medium">보통</string>
+    <string name="priority_low">낮음</string>
+    <string name="priority_high_description">우선순위 높음</string>
+    <string name="error_empty_todo_title">할 일 이름을 입력해 주세요</string>
+    <string name="todo_saved">저장했어요</string>
 
     <string name="progress_content_description">진행률 %1$d퍼센트, %3$d칸 중 %2$d칸 완료</string>
 </resources>

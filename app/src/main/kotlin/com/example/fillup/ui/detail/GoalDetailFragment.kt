@@ -22,6 +22,7 @@ import com.example.fillup.data.model.Todo
 import com.example.fillup.databinding.FragmentGoalDetailBinding
 import com.example.fillup.ui.common.showConfirmDialog
 import com.example.fillup.ui.common.showTextInputDialog
+import com.example.fillup.ui.todo.TodoDetailBottomSheet
 import com.example.fillup.utils.ProgressCell
 import com.example.fillup.utils.hideKeyboard
 import com.google.android.material.snackbar.Snackbar
@@ -66,6 +67,16 @@ class GoalDetailFragment : Fragment(R.layout.fragment_goal_detail), GoalDetailAd
 
         binding.btnBack.setOnClickListener { parentFragmentManager.popBackStack() }
         binding.btnMore.setOnClickListener(::showGoalMenu)
+
+        // 할 일 상세에서 '삭제' → 스와이프 삭제와 같은 흐름(되돌리기 포함)으로 처리
+        childFragmentManager.setFragmentResultListener(
+            TodoDetailBottomSheet.REQUEST_KEY, viewLifecycleOwner,
+        ) { _, result ->
+            val todoId = result.getLong(TodoDetailBottomSheet.RESULT_DELETE_TODO_ID)
+            adapter.currentList
+                .firstNotNullOfOrNull { (it as? GoalDetailItem.TodoRow)?.todo?.takeIf { t -> t.id == todoId } }
+                ?.let(::deleteWithUndo)
+        }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -151,9 +162,23 @@ class GoalDetailFragment : Fragment(R.layout.fragment_goal_detail), GoalDetailAd
 
     override fun onTodoCheck(todo: Todo) = viewModel.setTodoCompleted(todo, !todo.isCompleted)
 
-    // TODO(Phase 1-3): 할 일 상세 BottomSheet
     override fun onTodoClick(todo: Todo) {
-        Snackbar.make(binding.root, R.string.next_step_todo_detail, Snackbar.LENGTH_SHORT).show()
+        if (childFragmentManager.findFragmentByTag(TodoDetailBottomSheet.TAG) != null) return
+        val header = adapter.currentList
+            .filterIsInstance<GoalDetailItem.ChapterHeader>()
+            .firstOrNull { it.chapter.id == todo.chapterId } ?: return
+        TodoDetailBottomSheet.newInstance(
+            todoId = todo.id,
+            chapterLabel = getString(R.string.todo_chapter_badge, header.number, header.chapter.title),
+            color = header.color,
+        ).show(childFragmentManager, TodoDetailBottomSheet.TAG)
+    }
+
+    private fun deleteWithUndo(todo: Todo) {
+        viewModel.deleteTodo(todo)
+        Snackbar.make(binding.root, R.string.todo_deleted, UNDO_DURATION_MS)
+            .setAction(R.string.action_undo) { viewModel.restoreTodo(todo) }
+            .show()
     }
 
     override fun onChapterCheck(chapter: Chapter) = viewModel.setChapterCompleted(chapter, !chapter.isCompleted)
@@ -216,11 +241,7 @@ class GoalDetailFragment : Fragment(R.layout.fragment_goal_detail), GoalDetailAd
         override fun onMove(rv: RecyclerView, vh: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder) = false
 
         override fun onSwiped(vh: RecyclerView.ViewHolder, direction: Int) {
-            val todo = adapter.todoAt(vh.bindingAdapterPosition) ?: return
-            viewModel.deleteTodo(todo)
-            Snackbar.make(binding.root, R.string.todo_deleted, UNDO_DURATION_MS)
-                .setAction(R.string.action_undo) { viewModel.restoreTodo(todo) }
-                .show()
+            adapter.todoAt(vh.bindingAdapterPosition)?.let(::deleteWithUndo)
         }
     })
 
