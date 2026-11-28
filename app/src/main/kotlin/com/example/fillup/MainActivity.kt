@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
 import com.example.fillup.databinding.ActivityMainBinding
+import com.example.fillup.ui.calendar.CalendarFragment
 import com.example.fillup.ui.common.GoalNavigator
 import com.example.fillup.ui.common.PlaceholderFragment
 import com.example.fillup.ui.detail.GoalDetailFragment
@@ -128,7 +129,7 @@ class MainActivity : AppCompatActivity(), GoalNavigator {
         Tab.HOME -> HomeFragment()
         Tab.TODAY -> TodayFragment()
         Tab.FOCUS -> FocusFragment()
-        Tab.CALENDAR -> PlaceholderFragment.newInstance(R.string.tab_calendar, R.drawable.ic_calendar)
+        Tab.CALENDAR -> CalendarFragment()
         Tab.STATS -> PlaceholderFragment.newInstance(R.string.tab_stats, R.drawable.ic_stats)
     }
 }
