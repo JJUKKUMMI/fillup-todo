@@ -17,9 +17,9 @@ import com.example.fillup.data.model.Todo
 import com.example.fillup.data.model.TodoWithContext
 import com.example.fillup.databinding.FragmentTodayBinding
 import com.example.fillup.databinding.ItemWeekDayBinding
+import com.example.fillup.ui.common.tabSnackbar
 import com.example.fillup.ui.todo.TodoDetailBottomSheet
 import com.example.fillup.utils.DateUtils
-import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 /** 오늘 탭: 이번 주 요일 줄 + 기한 초과 / 오늘 마감 / 완료 */
@@ -125,7 +125,7 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
 
     private fun deleteWithUndo(todo: Todo) {
         viewModel.deleteTodo(todo)
-        Snackbar.make(binding.root, R.string.todo_deleted, UNDO_DURATION_MS)
+        tabSnackbar(getString(R.string.todo_deleted), UNDO_DURATION_MS)
             .setAction(R.string.action_undo) { viewModel.restoreTodo(todo) }
             .show()
     }

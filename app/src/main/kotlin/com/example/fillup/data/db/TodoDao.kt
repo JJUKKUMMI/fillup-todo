@@ -45,6 +45,33 @@ interface TodoDao {
     )
     fun observeForRange(from: Long, to: Long): Flow<List<TodoWithContext>>
 
+    /** 집중 타이머에 연결할 수 있는 미완료 할 일 (마감 빠른 순 → 목표·챕터 순) */
+    @Query(
+        """
+        SELECT t.*, c.title AS chapter_title, g.id AS goal_id, g.title AS goal_title, g.color AS goal_color
+        FROM todos t
+        JOIN chapters c ON t.chapter_id = c.id
+        JOIN goals g ON c.goal_id = g.id
+        WHERE g.is_archived = 0 AND t.is_completed = 0
+        ORDER BY t.due_date IS NULL, t.due_date, g.sort_order, g.id, c.sort_order, t.sort_order, t.id
+        """,
+    )
+    fun observeOpenWithContext(): Flow<List<TodoWithContext>>
+
+    @Query(
+        """
+        SELECT t.*, c.title AS chapter_title, g.id AS goal_id, g.title AS goal_title, g.color AS goal_color
+        FROM todos t
+        JOIN chapters c ON t.chapter_id = c.id
+        JOIN goals g ON c.goal_id = g.id
+        WHERE t.id = :todoId
+        """,
+    )
+    fun observeWithContext(todoId: Long): Flow<TodoWithContext?>
+
+    @Query("SELECT c.goal_id FROM todos t JOIN chapters c ON t.chapter_id = c.id WHERE t.id = :todoId")
+    suspend fun goalIdOf(todoId: Long): Long?
+
     @Insert
     suspend fun insert(todo: Todo): Long
 

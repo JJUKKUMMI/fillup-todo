@@ -39,6 +39,8 @@
         <item name="materialCardViewStyle">@style/Widget.FillUp.Card</item>
         <item name="floatingActionButtonStyle">@style/Widget.FillUp.Fab</item>
         <item name="bottomSheetDialogTheme">@style/ThemeOverlay.FillUp.BottomSheetDialog</item>
+        <item name="focusPresetChipStyle">@style/Widget.FillUp.PresetChip</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.FillUp.AlertDialog</item>
     </style>
 
     <style name="Theme.FillUp" parent="Base.Theme.FillUp" />
@@ -77,6 +79,11 @@
     <style name="ShapeAppearance.FillUp.Circle" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- ── 다이얼로그: 흰 배경 (기본 회색 배경이면 회색 입력칸이 보이지 않음) ── -->
+    <style name="ThemeOverlay.FillUp.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurfaceContainerHigh">@color/surface</item>
     </style>
 
     <!-- ── BottomSheet (할 일 상세 / 목표 추가에서 사용) ── -->
@@ -148,6 +155,32 @@
         <item name="chipStrokeWidth">0dp</item>
         <item name="chipMinTouchTargetSize">48dp</item>
         <item name="shapeAppearanceOverlay">@style/ShapeAppearance.FillUp.Circle</item>
+    </style>
+
+    <!-- 내 타이머 칩: 선택된 타이머는 Primary 테두리 -->
+    <style name="Widget.FillUp.PresetChip" parent="Widget.Material3.Chip.Filter">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/selector_preset_chip_text</item>
+        <item name="chipBackgroundColor">@color/selector_preset_chip_bg</item>
+        <item name="chipStrokeColor">@color/selector_preset_chip_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="chipMinTouchTargetSize">48dp</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.FillUp.Circle</item>
+    </style>
+
+    <!-- 집중 모드 세그먼트 한 칸 (선택 시 흰 배경은 코드에서) -->
+    <style name="Widget.FillUp.Segment" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_muted</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
     </style>
 
     <!-- ── 텍스트 ─────────────────────────────────── -->

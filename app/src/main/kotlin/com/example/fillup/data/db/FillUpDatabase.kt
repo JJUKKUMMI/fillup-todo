@@ -1,21 +1,26 @@
 package com.example.fillup.data.db
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.fillup.data.model.Chapter
+import com.example.fillup.data.model.FocusSession
 import com.example.fillup.data.model.Goal
 import com.example.fillup.data.model.GoalGroup
+import com.example.fillup.data.model.TimerPreset
 import com.example.fillup.data.model.Todo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 @Database(
-    entities = [GoalGroup::class, Goal::class, Chapter::class, Todo::class],
-    version = 1,
+    entities = [GoalGroup::class, Goal::class, Chapter::class, Todo::class, FocusSession::class, TimerPreset::class],
+    // v2: 집중 세션 테이블 추가 / v3: 내 타이머 테이블 + 세션 label 컬럼 (모두 자동 마이그레이션)
+    version = 3,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -24,6 +29,8 @@ abstract class FillUpDatabase : RoomDatabase() {
     abstract fun goalDao(): GoalDao
     abstract fun chapterDao(): ChapterDao
     abstract fun todoDao(): TodoDao
+    abstract fun focusDao(): FocusDao
+    abstract fun timerPresetDao(): TimerPresetDao
 
     companion object {
         private const val DB_NAME = "fillup.db"

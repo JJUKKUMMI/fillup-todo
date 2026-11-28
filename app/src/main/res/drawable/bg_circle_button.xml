@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 타이머 조작 원형 버튼 (색은 backgroundTint 로) -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#1F000000">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/white" />
+        </shape>
+    </item>
+</ripple>
