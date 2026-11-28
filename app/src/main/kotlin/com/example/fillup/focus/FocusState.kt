@@ -29,6 +29,11 @@ data class FocusState(
     val runningSince: Long? = null,
     /** 일시정지 전까지 쌓인 시간 */
     val accumulatedMs: Long = 0,
+    /**
+     * 방금 끝난(목표를 채운) 세션 id. 사용자가 '집중 완료' 화면을 닫을 때까지 유지해서
+     * 앱이 꺼진 사이에 끝났어도 다시 열면 완료 화면을 보여준다.
+     */
+    val pendingSessionId: Long? = null,
 ) {
     val isBreak: Boolean get() = phase == FocusPhase.BREAK
 

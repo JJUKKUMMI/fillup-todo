@@ -173,6 +173,43 @@ class FocusTimerTest {
         assertEquals(300, timer.state.value.timerMinutes)
     }
 
+    @Test fun finishing_leavesResultUntilDismissed() = runBlocking {
+        timer.start()
+        now += 25 * MINUTE
+        timer.checkFinished()
+        val sessionId = sessions().single().id
+        assertEquals(sessionId, timer.state.value.pendingSessionId)
+
+        // 앱이 꺼졌다 켜져도 완료 화면이 남아 있어야 함
+        val restored = FocusTimer(context, repo, scope) { now }
+        assertEquals(sessionId, restored.state.value.pendingSessionId)
+
+        restored.dismissResult()
+        assertEquals(null, restored.state.value.pendingSessionId)
+    }
+
+    @Test fun startingAgainOrBreak_clearsResult() = runBlocking {
+        timer.start()
+        now += 25 * MINUTE
+        timer.checkFinished()
+        timer.startBreak()
+        assertEquals(null, timer.state.value.pendingSessionId)
+        assertTrue(timer.state.value.isBreak)
+    }
+
+    @Test fun earlyStop_showsNoResult_butStopwatchDoes() = runBlocking {
+        timer.start()
+        now += 5 * MINUTE
+        timer.stop().join()
+        assertEquals(null, timer.state.value.pendingSessionId) // 중간에 멈춘 뽀모도로
+
+        timer.selectMode(FocusMode.STOPWATCH)
+        timer.start()
+        now += 5 * MINUTE
+        timer.stop().join()
+        assertEquals(sessions().last().id, timer.state.value.pendingSessionId)
+    }
+
     @Test fun stateSurvivesRecreation() = runBlocking {
         timer.selectMode(FocusMode.TIMER)
         timer.changeTimerMinutes(+10) // 50 → 60

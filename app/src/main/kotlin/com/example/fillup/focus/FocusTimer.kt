@@ -93,7 +93,11 @@ class FocusTimer(
     fun start() = update { s ->
         val now = clock()
         when (s.status) {
-            FocusStatus.IDLE -> s.copy(status = FocusStatus.RUNNING, sessionStartedAt = now, runningSince = now, accumulatedMs = 0)
+            // 새로 시작하면 이전 '완료 화면'은 닫는다
+            FocusStatus.IDLE -> s.copy(
+                status = FocusStatus.RUNNING, sessionStartedAt = now, runningSince = now, accumulatedMs = 0,
+                pendingSessionId = null,
+            )
             FocusStatus.PAUSED -> s.copy(status = FocusStatus.RUNNING, runningSince = now)
             FocusStatus.RUNNING -> s
         }
@@ -103,8 +107,14 @@ class FocusTimer(
     fun startBreak() = update { s ->
         if (s.status != FocusStatus.IDLE) return@update s
         val now = clock()
-        s.copy(phase = FocusPhase.BREAK, status = FocusStatus.RUNNING, sessionStartedAt = now, runningSince = now, accumulatedMs = 0)
+        s.copy(
+            phase = FocusPhase.BREAK, status = FocusStatus.RUNNING, sessionStartedAt = now, runningSince = now,
+            accumulatedMs = 0, pendingSessionId = null,
+        )
     }
+
+    /** '집중 완료' 화면 닫기 */
+    fun dismissResult() = update { it.copy(pendingSessionId = null) }
 
     fun pause() = update { s ->
         if (s.status != FocusStatus.RUNNING) return@update s
@@ -122,10 +132,14 @@ class FocusTimer(
                 if (s.status == FocusStatus.IDLE) return@withLock
                 val now = clock()
                 val elapsed = s.elapsedAt(now)
+                var pending: Long? = null
                 if (!s.isBreak && elapsed >= FocusState.MIN_RECORD_MS) {
-                    record(s, endedAt = now, durationMs = elapsed, completed = s.mode == FocusMode.STOPWATCH)
+                    val stopwatch = s.mode == FocusMode.STOPWATCH
+                    val session = record(s, endedAt = now, durationMs = elapsed, completed = stopwatch)
+                    // 스톱워치는 '정지'가 곧 완료 → 완료 화면. 중간에 멈춘 뽀모도로·타이머는 화면에서 메시지만
+                    if (stopwatch) pending = session.id
                 }
-                apply(s.idle())
+                apply(s.idle().copy(pendingSessionId = pending))
             }
         }
 
@@ -143,7 +157,7 @@ class FocusTimer(
         }
 
         val session = record(s, endedAt = s.endsAt() ?: clock(), durationMs = planned, completed = true)
-        apply(s.idle())
+        apply(s.idle().copy(pendingSessionId = session.id))
         _events.tryEmit(FocusEvent.FocusFinished(session))
         if (!isScreenVisible) {
             FocusNotifications.showFinished(appContext, planned / FocusState.MINUTE, s.mode == FocusMode.POMODORO, s.breakMinutes)
@@ -216,6 +230,7 @@ class FocusTimer(
         sessionStartedAt = prefs.getLong(K_STARTED, NONE).takeIf { it != NONE },
         runningSince = prefs.getLong(K_RUNNING_SINCE, NONE).takeIf { it != NONE },
         accumulatedMs = prefs.getLong(K_ACCUMULATED, 0),
+        pendingSessionId = prefs.getLong(K_PENDING, NONE).takeIf { it != NONE },
     )
 
     private fun save(s: FocusState) = prefs.edit {
@@ -230,6 +245,7 @@ class FocusTimer(
         putLong(K_STARTED, s.sessionStartedAt ?: NONE)
         putLong(K_RUNNING_SINCE, s.runningSince ?: NONE)
         putLong(K_ACCUMULATED, s.accumulatedMs)
+        putLong(K_PENDING, s.pendingSessionId ?: NONE)
     }
 
     private inline fun <reified E : Enum<E>> enumOrDefault(name: String?, default: E): E =
@@ -249,5 +265,6 @@ class FocusTimer(
         const val K_STARTED = "session_started_at"
         const val K_RUNNING_SINCE = "running_since"
         const val K_ACCUMULATED = "accumulated_ms"
+        const val K_PENDING = "pending_session_id"
     }
 }
