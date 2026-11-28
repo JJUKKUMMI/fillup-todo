@@ -11,6 +11,9 @@ interface FocusDao {
     @Insert
     suspend fun insert(session: FocusSession): Long
 
+    @Query("SELECT * FROM focus_sessions WHERE id = :id")
+    fun observe(id: Long): Flow<FocusSession?>
+
     /** [from, to) 에 시작한 세션 */
     @Query("SELECT * FROM focus_sessions WHERE started_at >= :from AND started_at < :to ORDER BY started_at")
     fun observeBetween(from: Long, to: Long): Flow<List<FocusSession>>

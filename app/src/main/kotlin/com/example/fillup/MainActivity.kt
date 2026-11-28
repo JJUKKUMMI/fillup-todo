@@ -1,5 +1,6 @@
 package com.example.fillup
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -8,6 +9,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
 import com.example.fillup.databinding.ActivityMainBinding
 import com.example.fillup.ui.common.GoalNavigator
@@ -25,6 +27,11 @@ import com.example.fillup.ui.today.TodayFragment
 class MainActivity : AppCompatActivity(), GoalNavigator {
 
     private lateinit var binding: ActivityMainBinding
+
+    companion object {
+        /** 알림에서 열 때: 집중 탭으로 이동 */
+        const val EXTRA_OPEN_FOCUS = "open_focus"
+    }
 
     private enum class Tab(val itemId: Int, val tag: String) {
         HOME(R.id.nav_home, "tab_home"),
@@ -65,6 +72,20 @@ class MainActivity : AppCompatActivity(), GoalNavigator {
 
         supportFragmentManager.addOnBackStackChangedListener { updateBottomNavVisibility() }
         updateBottomNavVisibility()
+        openFocusIfRequested(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openFocusIfRequested(intent)
+    }
+
+    /** 집중 완료 알림을 눌러 들어오면 집중 탭(완료 화면)을 연다 */
+    private fun openFocusIfRequested(intent: Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_OPEN_FOCUS, false) != true) return
+        intent.removeExtra(EXTRA_OPEN_FOCUS) // 화면 회전 등으로 다시 처리되지 않도록
+        supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+        binding.bottomNav.selectedItemId = R.id.nav_focus
     }
 
     override fun openGoalDetail(goalId: Long, focusChapterId: Long?) {

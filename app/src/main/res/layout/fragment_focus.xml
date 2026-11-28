@@ -22,12 +22,26 @@
             android:textAppearance="@style/TextAppearance.FillUp.Headline" />
 
         <TextView
+            android:id="@+id/subtitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:text="@string/focus_subtitle"
             android:textColor="@color/text_sub"
             android:textSize="13sp" />
+
+        <!-- 집중 완료 화면 (끝난 세션이 있을 때만, 타이머 대신 표시) -->
+        <include
+            android:id="@+id/result"
+            layout="@layout/view_focus_result"
+            android:visibility="gone" />
+
+        <!-- 타이머 화면 -->
+        <LinearLayout
+            android:id="@+id/timer_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
         <!-- 모드 선택: 뽀모도로 / 타이머 / 스톱워치 -->
         <LinearLayout
@@ -358,6 +372,7 @@
                     android:textStyle="bold"
                     tools:text="3회" />
             </LinearLayout>
+        </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

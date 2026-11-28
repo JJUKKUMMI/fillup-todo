@@ -106,7 +106,9 @@ object FocusNotifications {
             ?: Intent(context, MainActivity::class.java)
         val open = PendingIntent.getActivity(
             context, 0,
-            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED),
+            // SINGLE_TOP: 이미 떠 있는 화면에 onNewIntent 로 전달 (집중 탭으로 이동)
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(MainActivity.EXTRA_OPEN_FOCUS, true),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)

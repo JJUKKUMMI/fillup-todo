@@ -38,6 +38,7 @@ class FillUpRepository(private val db: FillUpDatabase) {
     fun observeOpenTodos(): Flow<List<TodoWithContext>> = todoDao.observeOpenWithContext()
     fun observeTodoWithContext(todoId: Long): Flow<TodoWithContext?> = todoDao.observeWithContext(todoId)
     fun observeFocusSessions(from: Long, to: Long): Flow<List<FocusSession>> = focusDao.observeBetween(from, to)
+    fun observeFocusSession(id: Long): Flow<FocusSession?> = focusDao.observe(id)
 
     /** 세션 저장. 연결된 할 일이 있으면 목표 id 도 함께 기록 (목표별 집중 시간 통계용) */
     suspend fun saveFocusSession(session: FocusSession): Long {

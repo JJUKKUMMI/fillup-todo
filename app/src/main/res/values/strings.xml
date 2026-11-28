@@ -167,6 +167,19 @@
     <string name="focus_exact_alarm_message">앱을 닫아 둔 동안에도 집중이 끝나는 순간 알림을 받으려면 \'알람 및 리마인더\' 권한이 필요해요. 허용하지 않으면 알림이 조금 늦을 수 있어요.</string>
     <string name="focus_exact_alarm_allow">설정에서 허용</string>
     <string name="focus_exact_alarm_later">나중에</string>
+    <!-- 집중 완료 -->
+    <string name="focus_subtitle_done">오늘도 한 칸 더 채웠어요.</string>
+    <string name="focus_result_title">집중 완료!</string>
+    <string name="focus_result_caption_goal">집중 시간이 목표에 기록되었어요.</string>
+    <string name="focus_result_caption">집중 시간이 기록되었어요.</string>
+    <string name="focus_result_caption_done">이미 끝낸 할 일이에요. 집중 시간도 기록했어요.</string>
+    <string name="focus_result_no_todo">연결한 할 일 없이 집중했어요</string>
+    <string name="focus_result_complete_todo">할 일도 완료하기</string>
+    <string name="focus_result_record_only">집중 시간만 기록하기</string>
+    <string name="focus_result_ok">확인</string>
+    <string name="focus_result_break_title">다음은 가벼운 휴식</string>
+    <string name="focus_result_break_caption">%d분 쉬고 다시 시작해 보세요.</string>
+    <string name="focus_todo_completed">「%s」 완료! 진행률 바에 한 칸 채웠어요</string>
     <string name="unit_hour">시간</string>
     <string name="unit_minute">분</string>
     <string name="focus_label_focus">집중</string>

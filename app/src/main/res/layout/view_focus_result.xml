@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 집중 완료 화면: 완료 카드 + (뽀모도로) 휴식 제안 카드 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_card_single"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="28dp"
+        android:paddingBottom="20dp">
+
+        <!-- 체크 원 -->
+        <FrameLayout
+            android:id="@+id/result_check_circle"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:background="@drawable/bg_dot"
+            android:backgroundTint="@color/primary_soft">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_check"
+                app:tint="@color/primary" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/result_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_pill"
+            android:backgroundTint="@color/primary_soft"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="4dp"
+            android:textColor="@color/primary"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            tools:text="컴활 실기"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/result_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/focus_result_title"
+            android:textColor="@color/text_primary"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/result_duration"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFeatureSettings="tnum"
+            android:textColor="@color/primary"
+            android:textSize="44sp"
+            android:textStyle="bold"
+            tools:text="25:00" />
+
+        <com.example.fillup.ui.common.TickBarView
+            android:id="@+id/result_tick_bar"
+            android:layout_width="match_parent"
+            android:layout_height="28dp"
+            android:layout_marginTop="12dp" />
+
+        <TextView
+            android:id="@+id/result_todo_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="2"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            tools:text="인증 프로토콜 정리" />
+
+        <TextView
+            android:id="@+id/result_caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:textColor="@color/text_sub"
+            android:textSize="13sp"
+            tools:text="집중 시간이 목표에 기록되었어요." />
+
+        <Button
+            android:id="@+id/result_btn_complete_todo"
+            style="@style/Widget.FillUp.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/focus_result_complete_todo" />
+
+        <Button
+            android:id="@+id/result_btn_record_only"
+            style="@style/Widget.FillUp.Button.Text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/focus_result_record_only" />
+    </LinearLayout>
+
+    <!-- 뽀모도로: 다음은 휴식 -->
+    <LinearLayout
+        android:id="@+id/result_break_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_card_single"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/focus_result_break_title"
+            android:textAppearance="@style/TextAppearance.FillUp.Title" />
+
+        <TextView
+            android:id="@+id/result_break_caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/text_sub"
+            android:textSize="13sp"
+            tools:text="5분 쉬고 다시 시작해 보세요." />
+
+        <Button
+            android:id="@+id/result_btn_break"
+            style="@style/Widget.FillUp.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:backgroundTint="@color/primary_soft"
+            android:textColor="@color/primary"
+            tools:text="5분 휴식 시작" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,6 +1,7 @@
 package com.example.fillup.ui.focus
 
 import android.Manifest
+import android.animation.ValueAnimator
 import android.app.AlarmManager
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -9,9 +10,12 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 import android.widget.PopupMenu
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.animation.doOnEnd
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.net.toUri
@@ -49,6 +53,10 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {
     /** Android 13+ : 처음 시작할 때 알림 권한을 요청 (거절해도 타이머는 동작) */
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
+    /** 완료 화면 애니메이션을 결과마다 한 번만 */
+    private var animatedResultId: Long? = null
+    private var barAnimating = false
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentFocusBinding.bind(view)
 
@@ -69,6 +77,20 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {
         binding.btnReset.setOnClickListener { viewModel.reset() }
         binding.btnStop.setOnClickListener { stop() }
         binding.time.setOnClickListener { openTimeEditor() }
+
+        // 집중 완료 화면
+        binding.result.resultBtnCompleteTodo.setOnClickListener {
+            val result = viewModel.uiState.value.result ?: return@setOnClickListener
+            val todo = result.todo
+            if (todo != null && !todo.todo.isCompleted) {
+                viewModel.completeTodoAndDismiss()
+                tabSnackbar(getString(R.string.focus_todo_completed, todo.todo.title)).show()
+            } else {
+                viewModel.dismissResult() // 연결한 할 일이 없거나 이미 끝낸 경우 '확인'
+            }
+        }
+        binding.result.resultBtnRecordOnly.setOnClickListener { viewModel.dismissResult() }
+        binding.result.resultBtnBreak.setOnClickListener { viewModel.startBreak() }
 
         childFragmentManager.setFragmentResultListener(
             FocusTodoPickerSheet.REQUEST_KEY, viewLifecycleOwner,
@@ -104,6 +126,16 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {
     }
 
     private fun render(state: FocusUiState) {
+        // 방금 끝난 세션이 있으면 타이머 대신 '집중 완료' 화면
+        val result = state.result
+        binding.result.root.isVisible = result != null
+        binding.timerContent.isVisible = result == null
+        binding.subtitle.setText(if (result != null) R.string.focus_subtitle_done else R.string.focus_subtitle)
+        if (result != null) {
+            renderResult(result, state.timer)
+            return
+        }
+
         val ctx = requireContext()
         val timer = state.timer
         val idle = timer.status == FocusStatus.IDLE
@@ -293,20 +325,71 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {
         }.show()
     }
 
+    private fun renderResult(result: FocusResult, timer: FocusState) {
+        val r = binding.result
+        val ctx = requireContext()
+        val session = result.session
+        val todo = result.todo
+
+        r.resultDuration.text = TimeFormat.clock(session.durationMs)
+        r.resultLabel.isVisible = session.label != null
+        r.resultLabel.text = session.label
+
+        when {
+            todo == null -> {
+                r.resultTodoTitle.text = getString(R.string.focus_result_no_todo)
+                r.resultTodoTitle.setTextColor(ContextCompat.getColor(ctx, R.color.text_muted))
+                r.resultCaption.setText(R.string.focus_result_caption)
+                r.resultBtnCompleteTodo.setText(R.string.focus_result_ok)
+                r.resultBtnRecordOnly.isVisible = false
+            }
+            todo.todo.isCompleted -> {
+                r.resultTodoTitle.text = todo.todo.title
+                r.resultTodoTitle.setTextColor(ContextCompat.getColor(ctx, R.color.text_primary))
+                r.resultCaption.setText(R.string.focus_result_caption_done)
+                r.resultBtnCompleteTodo.setText(R.string.focus_result_ok)
+                r.resultBtnRecordOnly.isVisible = false
+            }
+            else -> {
+                r.resultTodoTitle.text = todo.todo.title
+                r.resultTodoTitle.setTextColor(ContextCompat.getColor(ctx, R.color.text_primary))
+                r.resultCaption.setText(R.string.focus_result_caption_goal)
+                r.resultBtnCompleteTodo.setText(R.string.focus_result_complete_todo)
+                r.resultBtnRecordOnly.isVisible = true
+            }
+        }
+
+        // 뽀모도로였다면 휴식 제안
+        r.resultBreakCard.isVisible = session.mode == FocusMode.POMODORO
+        r.resultBreakCaption.text = getString(R.string.focus_result_break_caption, timer.breakMinutes)
+        r.resultBtnBreak.text = getString(R.string.focus_start_break, timer.breakMinutes)
+
+        // 칸 바는 꽉 채운 상태. 새 결과가 처음 보일 때만 채워지는 애니메이션
+        val cells = min((session.durationMs / FocusState.MINUTE).toInt().coerceAtLeast(1), MAX_CELLS)
+        if (animatedResultId != session.id) {
+            animatedResultId = session.id
+            r.resultCheckCircle.scaleX = 0f
+            r.resultCheckCircle.scaleY = 0f
+            r.resultCheckCircle.animate().scaleX(1f).scaleY(1f).setDuration(420)
+                .setInterpolator(OvershootInterpolator(2.5f)).start()
+            barAnimating = true
+            r.resultTickBar.setProgress(cells, 0f)
+            ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = 700
+                startDelay = 150
+                interpolator = DecelerateInterpolator()
+                addUpdateListener { _binding?.result?.resultTickBar?.setProgress(cells, it.animatedValue as Float) }
+                doOnEnd { barAnimating = false }
+            }.start()
+        } else if (!barAnimating) {
+            r.resultTickBar.setProgress(cells, 1f) // 0.25초마다 다시 그려도 애니메이션을 덮어쓰지 않게
+        }
+    }
+
     private fun onTimerEvent(event: FocusEvent) {
         when (event) {
-            is FocusEvent.FocusFinished -> {
-                val session = event.session
-                val minutes = session.durationMs / FocusState.MINUTE
-                val snackbar = tabSnackbar(getString(R.string.focus_finished_message, minutes), Snackbar.LENGTH_LONG)
-                // 뽀모도로가 끝나면 바로 휴식을 시작할 수 있게
-                if (session.mode == FocusMode.POMODORO) {
-                    val breakMinutes = viewModel.uiState.value.timer.breakMinutes
-                    snackbar.setDuration(BREAK_OFFER_MS)
-                        .setAction(getString(R.string.focus_start_break, breakMinutes)) { viewModel.startBreak() }
-                }
-                snackbar.show()
-            }
+            // 완료 화면은 상태(pendingSessionId)로 그려지므로 여기서는 맨 위로만 올린다
+            is FocusEvent.FocusFinished -> binding.root.smoothScrollTo(0, 0)
             is FocusEvent.BreakFinished -> tabSnackbar(getString(R.string.focus_break_finished_message), Snackbar.LENGTH_LONG).show()
         }
     }
@@ -371,7 +454,6 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {
         const val MAX_CELLS = 30
         const val MENU_EDIT = 1
         const val MENU_DELETE = 2
-        const val BREAK_OFFER_MS = 8_000
         const val PREFS_UI = "focus_ui"
         const val KEY_EXACT_ASKED = "exact_alarm_asked"
     }
