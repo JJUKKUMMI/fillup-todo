@@ -59,6 +59,37 @@ class FillUpRepository(private val db: FillUpDatabase) {
         goalId
     }
 
+    /**
+     * 목표 추가 화면에서 사용. 새 그룹 생성 → 목표 생성 → 첫 챕터 생성을 한 트랜잭션으로 처리한다.
+     * 기존 그룹에 추가할 때 그 그룹이 접혀 있으면 펼쳐서 새 카드가 바로 보이게 한다.
+     */
+    suspend fun createGoal(
+        title: String,
+        color: Int,
+        group: GroupChoice,
+        label: String? = null,
+        firstChapterTitle: String? = null,
+    ): Long = db.withTransaction {
+        val groupId = when (group) {
+            GroupChoice.None -> null
+            is GroupChoice.Existing -> group.groupId.also { groupDao.setExpanded(it, true) }
+            is GroupChoice.New -> addGroup(group.name.trim(), color)
+        }
+        addGoal(
+            title = title.trim(),
+            color = color,
+            groupId = groupId,
+            label = label?.trim()?.takeIf { it.isNotEmpty() },
+            firstChapterTitle = firstChapterTitle?.trim(),
+        )
+    }
+
+    /** 팔레트 중 현재 가장 적게 쓰인 색 (동률이면 팔레트 순서상 앞쪽) */
+    suspend fun suggestGoalColor(palette: List<Int>): Int {
+        val used = goalDao.activeColors().groupingBy { it }.eachCount()
+        return palette.minBy { used[it] ?: 0 }
+    }
+
     suspend fun updateGoal(goal: Goal) = goalDao.update(goal)
     suspend fun deleteGoal(goal: Goal) = goalDao.delete(goal)
 
