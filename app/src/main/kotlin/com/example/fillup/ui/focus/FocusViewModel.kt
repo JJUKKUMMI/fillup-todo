@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.fillup.FillUpApp
 import com.example.fillup.data.model.FocusMode
+import com.example.fillup.data.model.FocusSession
 import com.example.fillup.data.model.TimerPreset
 import com.example.fillup.data.model.TodoWithContext
 import com.example.fillup.data.repository.FillUpRepository
@@ -31,11 +32,19 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+/** 끝난 세션과 그 세션에 연결됐던 할 일 ('집중 완료' 화면에 표시) */
+data class FocusResult(
+    val session: FocusSession,
+    val todo: TodoWithContext?,
+)
+
 data class FocusUiState(
     val timer: FocusState = FocusState(),
     val now: Long = System.currentTimeMillis(),
     val todo: TodoWithContext? = null,
     val presets: List<TimerPreset> = emptyList(),
+    /** 방금 끝난 세션 (있으면 '집중 완료' 화면) */
+    val result: FocusResult? = null,
     /** 오늘 끝난 세션들의 합 */
     val todayRecordedMs: Long = 0,
     val todayCompleted: Int = 0,
@@ -76,16 +85,32 @@ class FocusViewModel(
         repository.observeFocusSessions(day, DateUtils.addDays(day, 1))
     }
 
-    private val presetsAndTodo = combine(linkedTodo, repository.observeTimerPresets()) { todo, presets -> todo to presets }
+    /** 완료 화면용: 끝난 세션 + 그 세션에 연결됐던 할 일 */
+    private val result: Flow<FocusResult?> = timer.state
+        .map { it.pendingSessionId }
+        .distinctUntilChanged()
+        .flatMapLatest { id -> if (id == null) flowOf(null) else repository.observeFocusSession(id) }
+        .flatMapLatest { session ->
+            when {
+                session == null -> flowOf(null)
+                session.todoId == null -> flowOf(FocusResult(session, null))
+                else -> repository.observeTodoWithContext(session.todoId).map { FocusResult(session, it) }
+            }
+        }
+
+    private val extras = combine(linkedTodo, repository.observeTimerPresets(), result) { todo, presets, result ->
+        Triple(todo, presets, result)
+    }
 
     val uiState: StateFlow<FocusUiState> = combine(
-        timer.state, ticker, presetsAndTodo, todaySessions,
-    ) { state, now, (todo, presets), sessions ->
+        timer.state, ticker, extras, todaySessions,
+    ) { state, now, (todo, presets, result), sessions ->
         FocusUiState(
             timer = state,
             now = now,
             todo = todo,
             presets = presets,
+            result = result,
             todayRecordedMs = sessions.sumOf { it.durationMs },
             todayCompleted = sessions.count { it.completed },
         )
@@ -117,6 +142,20 @@ class FocusViewModel(
     fun startBreak() = timer.startBreak()
     fun reset() = timer.reset()
     fun stop() = timer.stop()
+
+    // ── 집중 완료 화면 ──
+    /** '할 일도 완료하기': 연결된 할 일을 완료하고(진행률 바에 칸이 채워짐) 화면을 닫는다 */
+    fun completeTodoAndDismiss() {
+        val todoId = uiState.value.result?.session?.todoId
+        if (todoId != null) {
+            viewModelScope.launch { repository.setTodoCompleted(todoId, true) }
+            // 끝낸 할 일은 다음 집중에 연결해 둘 필요가 없다
+            if (timer.state.value.todoId == todoId) timer.selectTodo(null)
+        }
+        timer.dismissResult()
+    }
+
+    fun dismissResult() = timer.dismissResult()
 
     // ── 내 타이머 ──
     fun loadPreset(preset: TimerPreset) = timer.loadPreset(preset)
