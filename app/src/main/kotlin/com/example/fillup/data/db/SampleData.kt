@@ -42,6 +42,7 @@ internal object SampleData {
         val ch2 = addChapter(
             db, theory, "사용자 인증", 1,
             listOf("Kerberos 공부" to true, "인증 프로토콜 정리" to false),
+            dues = mapOf("인증 프로토콜 정리" to DateUtils.addDays(today, -1)),
             completedAt = now - day,
         )
         db.todoDao().insert(
@@ -50,7 +51,10 @@ internal object SampleData {
                 priority = Priority.HIGH, sortOrder = 2,
             ),
         )
-        addChapter(db, theory, "네트워크 보안", 2, listOf("TLS 공부" to false, "IPsec 공부" to false))
+        addChapter(
+            db, theory, "네트워크 보안", 2, listOf("TLS 공부" to false, "IPsec 공부" to false),
+            dues = mapOf("TLS 공부" to today, "IPsec 공부" to DateUtils.addDays(today, -2)),
+        )
 
         // ── 네트워크 보안 과제 : 1/8 완료 ───────────────────────────
         val project = db.goalDao().insert(
@@ -64,7 +68,10 @@ internal object SampleData {
             listOf("주제 후보 정리" to true, "교수님 피드백" to false),
             completedAt = now - 2 * day,
         )
-        addChapter(db, project, "초안", 1, listOf("자료 조사" to false, "보고서 초안 작성" to false, "그림 정리" to false))
+        addChapter(
+            db, project, "초안", 1, listOf("자료 조사" to false, "보고서 초안 작성" to false, "그림 정리" to false),
+            dues = mapOf("보고서 초안 작성" to DateUtils.addDays(today, 3)),
+        )
         addChapter(db, project, "발표", 2, listOf("슬라이드" to false, "리허설" to false, "제출" to false))
 
         // ── 개인 포트폴리오 : 할 일 없는 챕터 포함 예시 ──────────────────
@@ -88,6 +95,8 @@ internal object SampleData {
         todos: List<Pair<String, Boolean>>,
         chapterDone: Boolean = false,
         completedAt: Long? = null,
+        // 할 일 제목 → 마감일 (오늘 탭 예시용)
+        dues: Map<String, Long> = emptyMap(),
     ): Long {
         val chapterId = db.chapterDao().insert(
             Chapter(goalId = goalId, title = title, isCompleted = chapterDone, sortOrder = order),
@@ -99,6 +108,7 @@ internal object SampleData {
                     title = todoTitle,
                     isCompleted = done,
                     completedAt = if (done) completedAt ?: System.currentTimeMillis() else null,
+                    dueDate = dues[todoTitle],
                     sortOrder = index,
                 ),
             )

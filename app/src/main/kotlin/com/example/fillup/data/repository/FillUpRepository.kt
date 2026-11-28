@@ -7,6 +7,7 @@ import com.example.fillup.data.model.Goal
 import com.example.fillup.data.model.GoalGroup
 import com.example.fillup.data.model.GoalWithChapters
 import com.example.fillup.data.model.Todo
+import com.example.fillup.data.model.TodoWithContext
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -28,6 +29,10 @@ class FillUpRepository(private val db: FillUpDatabase) {
     fun observeTodo(todoId: Long): Flow<Todo?> = todoDao.observe(todoId)
     fun observeCompletedTimes(from: Long, to: Long): Flow<List<Long>> =
         todoDao.observeCompletedTimes(from, to)
+
+    /** 오늘 탭: 기간 내 마감/완료 할 일 + 기한 초과 할 일 (목표·챕터 이름 포함) */
+    fun observeTodosForRange(from: Long, to: Long): Flow<List<TodoWithContext>> =
+        todoDao.observeForRange(from, to)
 
     suspend fun getGroups(): List<GoalGroup> = groupDao.getAll()
 

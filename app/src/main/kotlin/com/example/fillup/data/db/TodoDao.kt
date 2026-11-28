@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import com.example.fillup.data.model.Todo
+import com.example.fillup.data.model.TodoWithContext
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -22,6 +23,27 @@ interface TodoDao {
             "WHERE is_completed = 1 AND completed_at >= :from AND completed_at < :to",
     )
     fun observeCompletedTimes(from: Long, to: Long): Flow<List<Long>>
+
+    /**
+     * [from, to) 기간을 보여주기 위한 할 일 (보관되지 않은 목표만):
+     * - 마감일이 to 이전인 미완료 할 일 (기한 초과 포함)
+     * - 마감일이 to 이전이고 기간 안에 완료한 할 일
+     * - 기간 안에 완료한 할 일 (마감일 없어도)
+     */
+    @Query(
+        """
+        SELECT t.*, c.title AS chapter_title, g.id AS goal_id, g.title AS goal_title, g.color AS goal_color
+        FROM todos t
+        JOIN chapters c ON t.chapter_id = c.id
+        JOIN goals g ON c.goal_id = g.id
+        WHERE g.is_archived = 0 AND (
+            (t.due_date IS NOT NULL AND t.due_date < :to AND (t.is_completed = 0 OR t.completed_at >= :from))
+            OR (t.is_completed = 1 AND t.completed_at >= :from AND t.completed_at < :to)
+        )
+        ORDER BY t.due_date IS NULL, t.due_date, g.sort_order, c.sort_order, t.sort_order, t.id
+        """,
+    )
+    fun observeForRange(from: Long, to: Long): Flow<List<TodoWithContext>>
 
     @Insert
     suspend fun insert(todo: Todo): Long

@@ -85,6 +85,33 @@ class RepositoryTest {
         assertEquals(completed.id, progressOf(goalId).segments[0].cells[1].todoId)
     }
 
+    @Test fun observeTodosForRange_returnsOverdueDueAndCompletedWithContext() = runBlocking {
+        val day = 24L * 60 * 60 * 1000
+        val from = 100 * day
+        val to = from + 7 * day
+        val goalId = repo.createGoal("목표", 7, GroupChoice.None, firstChapterTitle = "CH1")
+        val chapterId = repo.observeGoal(goalId).first()!!.chapters.single().chapter.id
+        suspend fun add(title: String, due: Long?) =
+            repo.addTodo(chapterId, title).also { id ->
+                val t = repo.observeTodo(id).first()!!
+                repo.updateTodo(t.copy(dueDate = due))
+            }
+
+        val overdue = add("기한 초과", from - 3 * day)
+        val inWeek = add("이번 주 마감", from + 2 * day)
+        add("다음 주 마감", to + day)
+        add("마감 없음", null)
+        // 마감일 없이 완료: 완료 시각이 실제 '지금'이라 과거 기간(from~to) 밖 → 제외되어야 함
+        add("기간 밖 완료", null).also { repo.setTodoCompleted(it, true) }
+
+        val result = repo.observeTodosForRange(from, to).first()
+        // 다음 주 마감 / 마감 없음 / 기간 밖 완료는 빠지고, 마감일 순으로 정렬
+        assertEquals(listOf(overdue, inWeek), result.map { it.todo.id })
+        assertEquals("목표", result.first().goalTitle)
+        assertEquals("CH1", result.first().chapterTitle)
+        assertEquals(7, result.first().goalColor)
+    }
+
     @Test fun fullScenario() = runBlocking {
         val groupId = repo.addGroup("2026년 2학기", 0)
         val goalId = repo.addGoal("네트워크 보안", 0, groupId, firstChapterTitle = "CH1")
