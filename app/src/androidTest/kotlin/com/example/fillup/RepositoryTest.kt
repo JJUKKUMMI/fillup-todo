@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.fillup.data.db.FillUpDatabase
 import com.example.fillup.data.repository.FillUpRepository
+import com.example.fillup.data.repository.GroupChoice
 import com.example.fillup.utils.ProgressCalculator
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -33,6 +34,39 @@ class RepositoryTest {
 
     private suspend fun progressOf(goalId: Long) =
         ProgressCalculator.calculate(repo.observeGoal(goalId).first()!!)
+
+    @Test fun createGoal_withNewGroup_createsBothAtomically() = runBlocking {
+        val goalId = repo.createGoal(
+            title = "  포트폴리오  ", color = 7, group = GroupChoice.New("사이드"),
+            label = " ", firstChapterTitle = "기획",
+        )
+        val goal = repo.observeGoal(goalId).first()!!
+        val group = repo.getGroups().single()
+        assertEquals("포트폴리오", goal.goal.title)
+        assertNull(goal.goal.label) // 공백 라벨은 저장하지 않음
+        assertEquals(group.id, goal.goal.groupId)
+        assertEquals("사이드", group.name)
+        assertEquals(7, group.color) // 새 그룹은 목표 색을 따름
+        assertEquals(listOf("기획"), goal.sortedChapters.map { it.chapter.title })
+    }
+
+    @Test fun createGoal_inCollapsedGroup_expandsIt() = runBlocking {
+        val groupId = repo.addGroup("학기", 0)
+        repo.setGroupExpanded(groupId, false)
+        repo.createGoal("목표", 0, GroupChoice.Existing(groupId), firstChapterTitle = "")
+        val group = repo.getGroups().single()
+        assertEquals(true, group.isExpanded)
+        // 빈 챕터 이름이면 챕터를 만들지 않음
+        assertEquals(0, repo.observeActiveGoals().first().single().chapters.size)
+    }
+
+    @Test fun suggestGoalColor_picksLeastUsed() = runBlocking {
+        val palette = listOf(1, 2, 3)
+        assertEquals(1, repo.suggestGoalColor(palette))
+        repo.createGoal("a", 1, GroupChoice.None)
+        repo.createGoal("b", 2, GroupChoice.None)
+        assertEquals(3, repo.suggestGoalColor(palette))
+    }
 
     @Test fun fullScenario() = runBlocking {
         val groupId = repo.addGroup("2026년 2학기", 0)

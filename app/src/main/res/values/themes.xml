@@ -27,6 +27,10 @@
         <item name="colorOutline">@color/border</item>
         <item name="colorOutlineVariant">@color/border</item>
 
+        <!-- M3 는 높이(elevation)가 있는 표면에 Primary 색을 살짝 섞는데,
+             FillUp 은 흰/웜그레이 평면 디자인이라 끈다 (BottomSheet·드롭다운 배경이 푸르게 보이는 현상) -->
+        <item name="elevationOverlayEnabled">false</item>
+
         <item name="android:windowBackground">@color/background</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
@@ -94,7 +98,53 @@
         <item name="cornerSizeBottomRight">0dp</item>
     </style>
 
+    <!-- ── 입력 필드 (회색 박스, 포커스 시 Primary 테두리) ── -->
+    <style name="Widget.FillUp.TextField" parent="Widget.Material3.TextInputLayout.OutlinedBox.Dense">
+        <item name="boxBackgroundColor">@color/surface2</item>
+        <item name="boxStrokeColor">@color/selector_field_stroke</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">1.5dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.FillUp.Field</item>
+        <item name="hintEnabled">false</item>
+        <item name="errorTextColor">@color/danger</item>
+    </style>
+
+    <style name="Widget.FillUp.TextField.Dropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.Dense.ExposedDropdownMenu">
+        <item name="boxBackgroundColor">@color/surface2</item>
+        <item name="boxStrokeColor">@color/selector_field_stroke</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">1.5dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.FillUp.Field</item>
+        <item name="hintEnabled">false</item>
+        <item name="endIconTint">@color/text_sub</item>
+    </style>
+
+    <style name="ShapeAppearance.FillUp.Field" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+
+    <style name="Widget.FillUp.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.FillUp.Field</item>
+    </style>
+
+    <style name="Widget.FillUp.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/text_sub</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.FillUp.Field</item>
+    </style>
+
     <!-- ── 텍스트 ─────────────────────────────────── -->
+    <style name="TextAppearance.FillUp.FieldLabel" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_sub</item>
+    </style>
+
     <style name="TextAppearance.FillUp.NavLabel" parent="TextAppearance.Material3.LabelSmall">
         <item name="android:textSize">11sp</item>
     </style>

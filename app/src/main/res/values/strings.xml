@@ -29,7 +29,40 @@
     <string name="home_empty_title">아직 목표가 없어요</string>
     <string name="home_empty_desc">+ 버튼으로 첫 목표를 만들고\n한 칸씩 채워 보세요.</string>
     <string name="toggle_group">그룹 접기/펼치기</string>
-    <string name="next_step_goal_add">목표 추가 화면은 다음 단계에서 연결돼요</string>
+
+    <!-- 목표 추가 -->
+    <string name="goal_add_title">새 목표 만들기</string>
+    <string name="goal_add_subtitle">완료할수록 바가 한 칸씩 채워져요.</string>
+    <string name="field_name">이름</string>
+    <string name="field_name_hint">예: 네트워크 보안 이론</string>
+    <string name="field_color">색상</string>
+    <string name="field_group">그룹</string>
+    <string name="field_new_group_hint">새 그룹 이름</string>
+    <string name="field_label">라벨 (선택)</string>
+    <string name="field_label_hint">예: STUDY, PROJECT</string>
+    <string name="field_first_chapter">첫 챕터를 바로 추가 (선택)</string>
+    <string name="field_first_chapter_hint">+ 챕터 이름 입력</string>
+    <string name="group_option_none">그룹 없음</string>
+    <string name="group_option_new">+ 새 그룹 만들기</string>
+    <string name="error_empty_title">목표 이름을 입력해 주세요</string>
+    <string name="error_empty_group_name">새 그룹 이름을 입력해 주세요</string>
+    <string name="action_cancel">취소</string>
+    <string name="action_add">추가</string>
+    <string name="goal_added">「%s」 목표를 만들었어요</string>
+    <string name="state_selected">선택됨</string>
+
+    <string-array name="goal_color_names">
+        <item>인디고</item>
+        <item>바이올렛</item>
+        <item>핑크</item>
+        <item>로즈</item>
+        <item>오렌지</item>
+        <item>옐로</item>
+        <item>그린</item>
+        <item>틸</item>
+        <item>블루</item>
+        <item>시안</item>
+    </string-array>
     <string name="next_step_goal_detail">「%s」 상세 화면은 다음 단계에서 연결돼요</string>
 
     <string name="progress_content_description">진행률 %1$d퍼센트, %3$d칸 중 %2$d칸 완료</string>
