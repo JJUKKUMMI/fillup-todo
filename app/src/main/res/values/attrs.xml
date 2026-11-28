@@ -16,4 +16,6 @@
         <!-- 지정하지 않으면 채움 색과 같은 색 -->
         <attr name="fpb_percentTextColor" format="color" />
     </declare-styleable>
+    <!-- 집중 탭 '내 타이머' 칩 스타일 (코드에서 Chip 을 만들 때 사용) -->
+    <attr name="focusPresetChipStyle" format="reference" />
 </resources>

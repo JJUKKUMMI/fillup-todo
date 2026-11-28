@@ -13,6 +13,7 @@ import com.example.fillup.databinding.ActivityMainBinding
 import com.example.fillup.ui.common.GoalNavigator
 import com.example.fillup.ui.common.PlaceholderFragment
 import com.example.fillup.ui.detail.GoalDetailFragment
+import com.example.fillup.ui.focus.FocusFragment
 import com.example.fillup.ui.home.HomeFragment
 import com.example.fillup.ui.today.TodayFragment
 
@@ -105,7 +106,7 @@ class MainActivity : AppCompatActivity(), GoalNavigator {
     private fun createFragment(tab: Tab): Fragment = when (tab) {
         Tab.HOME -> HomeFragment()
         Tab.TODAY -> TodayFragment()
-        Tab.FOCUS -> PlaceholderFragment.newInstance(R.string.tab_focus, R.drawable.ic_timer)
+        Tab.FOCUS -> FocusFragment()
         Tab.CALENDAR -> PlaceholderFragment.newInstance(R.string.tab_calendar, R.drawable.ic_calendar)
         Tab.STATS -> PlaceholderFragment.newInstance(R.string.tab_stats, R.drawable.ic_stats)
     }
