@@ -20,6 +20,16 @@
         android:scaleType="fitCenter"
         tools:src="@drawable/ic_check_circle" />
 
+    <!-- 우선순위 '높음'일 때만 표시 -->
+    <View
+        android:id="@+id/priority_dot"
+        android:layout_width="6dp"
+        android:layout_height="6dp"
+        android:layout_marginStart="2dp"
+        android:background="@drawable/bg_dot"
+        android:backgroundTint="@color/danger"
+        android:visibility="gone" />
+
     <TextView
         android:id="@+id/title"
         android:layout_width="0dp"
