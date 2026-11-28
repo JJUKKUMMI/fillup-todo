@@ -2,7 +2,9 @@ package com.example.fillup.data.repository
 
 import androidx.room.withTransaction
 import com.example.fillup.data.db.FillUpDatabase
+import com.example.fillup.data.model.CalendarEvent
 import com.example.fillup.data.model.Chapter
+import com.example.fillup.data.model.EventWithGoal
 import com.example.fillup.data.model.FocusSession
 import com.example.fillup.data.model.Goal
 import com.example.fillup.data.model.GoalGroup
@@ -25,6 +27,7 @@ class FillUpRepository(private val db: FillUpDatabase) {
     private val todoDao = db.todoDao()
     private val focusDao = db.focusDao()
     private val presetDao = db.timerPresetDao()
+    private val eventDao = db.eventDao()
 
     // ── 조회 ──────────────────────────────────────────────
     fun observeGroups(): Flow<List<GoalGroup>> = groupDao.observeAll()
@@ -45,6 +48,17 @@ class FillUpRepository(private val db: FillUpDatabase) {
         val goalId = session.todoId?.let { todoDao.goalIdOf(it) }
         return focusDao.insert(session.copy(goalId = goalId))
     }
+
+    // ── 캘린더 ────────────────────────────────────────────
+    /** 마감일이 [from, to) 인 할 일 */
+    fun observeTodosDueBetween(from: Long, to: Long): Flow<List<TodoWithContext>> = todoDao.observeDueBetween(from, to)
+
+    fun observeEvents(from: Long, to: Long): Flow<List<EventWithGoal>> = eventDao.observeBetween(from, to)
+
+    suspend fun addEvent(event: CalendarEvent): Long = eventDao.insert(event.copy(title = event.title.trim()))
+    suspend fun updateEvent(event: CalendarEvent) = eventDao.update(event.copy(title = event.title.trim()))
+    suspend fun setEventCompleted(eventId: Long, completed: Boolean) = eventDao.setCompleted(eventId, completed)
+    suspend fun deleteEvent(event: CalendarEvent) = eventDao.delete(event)
 
     // ── 내 타이머 ─────────────────────────────────────────
     fun observeTimerPresets(): Flow<List<TimerPreset>> = presetDao.observeAll()

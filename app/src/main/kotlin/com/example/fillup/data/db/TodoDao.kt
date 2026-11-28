@@ -69,6 +69,19 @@ interface TodoDao {
     )
     fun observeWithContext(todoId: Long): Flow<TodoWithContext?>
 
+    /** 캘린더: 마감일이 [from, to) 인 할 일 (완료 여부와 무관) */
+    @Query(
+        """
+        SELECT t.*, c.title AS chapter_title, g.id AS goal_id, g.title AS goal_title, g.color AS goal_color
+        FROM todos t
+        JOIN chapters c ON t.chapter_id = c.id
+        JOIN goals g ON c.goal_id = g.id
+        WHERE g.is_archived = 0 AND t.due_date >= :from AND t.due_date < :to
+        ORDER BY t.due_date, t.is_completed, g.sort_order, c.sort_order, t.sort_order, t.id
+        """,
+    )
+    fun observeDueBetween(from: Long, to: Long): Flow<List<TodoWithContext>>
+
     @Query("SELECT c.goal_id FROM todos t JOIN chapters c ON t.chapter_id = c.id WHERE t.id = :todoId")
     suspend fun goalIdOf(todoId: Long): Long?
 
