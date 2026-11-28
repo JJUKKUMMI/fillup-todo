@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 할 일 없는 챕터: 챕터 전체를 완료 표시 (진행률 0% ↔ 100%) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_card_middle"
+    android:gravity="center_vertical"
+    android:minHeight="48dp"
+    android:orientation="horizontal"
+    android:paddingStart="6dp"
+    android:paddingEnd="16dp">
+
+    <ImageButton
+        android:id="@+id/check"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:padding="11dp"
+        android:scaleType="fitCenter"
+        tools:src="@drawable/ic_circle_outline" />
+
+    <TextView
+        android:id="@+id/text"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="2dp"
+        android:layout_weight="1"
+        android:text="@string/detail_empty_chapter"
+        android:textColor="@color/text_sub"
+        android:textSize="13sp" />
+</LinearLayout>

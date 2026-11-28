@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingTop="16dp">
+
+    <!-- 챕터가 하나도 없을 때만 보이는 안내 -->
+    <TextView
+        android:id="@+id/hint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:gravity="center"
+        android:text="@string/detail_no_chapters"
+        android:textAppearance="@style/TextAppearance.FillUp.Caption" />
+
+    <TextView
+        android:id="@+id/btn_add_chapter"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:background="@drawable/bg_dashed_button"
+        android:foreground="?attr/selectableItemBackground"
+        android:gravity="center"
+        android:minWidth="180dp"
+        android:paddingHorizontal="28dp"
+        android:text="@string/detail_add_chapter"
+        android:textColor="@color/primary"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+</LinearLayout>

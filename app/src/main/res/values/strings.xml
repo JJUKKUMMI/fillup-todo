@@ -63,7 +63,43 @@
         <item>블루</item>
         <item>시안</item>
     </string-array>
-    <string name="next_step_goal_detail">「%s」 상세 화면은 다음 단계에서 연결돼요</string>
+
+    <!-- 목표 상세 -->
+    <string name="action_back">뒤로</string>
+    <string name="action_more">더보기</string>
+    <string name="action_chapter_menu">챕터 메뉴</string>
+    <string name="action_close_input">입력 닫기</string>
+    <string name="action_rename">이름 변경</string>
+    <string name="action_delete">삭제</string>
+    <string name="action_save">저장</string>
+    <string name="action_undo">되돌리기</string>
+    <string name="detail_total_progress">전체 진행률</string>
+    <string name="detail_chapter_badge">CH%02d</string>
+    <string name="detail_chapter_done">완료</string>
+    <string name="detail_due_dday">D-%d</string>
+    <string name="detail_due_today">오늘 마감</string>
+    <string name="detail_due_over">마감 지남</string>
+    <string name="detail_add_todo">+ 할 일 추가</string>
+    <string name="detail_add_todo_hint">할 일 입력 후 완료</string>
+    <string name="detail_add_chapter">+ 챕터 추가</string>
+    <string name="detail_no_chapters">챕터를 추가하면 진행률 바가 나뉘어요.</string>
+    <string name="detail_empty_chapter">할 일이 없는 챕터예요. 끝냈다면 체크해 주세요</string>
+    <string name="todo_due_today">오늘</string>
+    <string name="todo_mark_done">%s 완료로 표시</string>
+    <string name="todo_mark_undone">%s 완료 취소</string>
+    <string name="chapter_mark_done">챕터 완료로 표시</string>
+    <string name="chapter_mark_undone">챕터 완료 취소</string>
+    <string name="todo_deleted">할 일을 삭제했어요</string>
+    <string name="chapter_add_title">챕터 추가</string>
+    <string name="chapter_rename_title">챕터 이름 변경</string>
+    <string name="chapter_name_hint">예: 사용자 인증</string>
+    <string name="chapter_delete_title">챕터를 삭제할까요?</string>
+    <string name="chapter_delete_message">「%1$s」와 안의 할 일 %2$d개가 함께 삭제돼요.</string>
+    <string name="goal_rename_title">목표 이름 변경</string>
+    <string name="goal_delete_title">목표를 삭제할까요?</string>
+    <string name="goal_delete_message">「%s」의 모든 챕터와 할 일이 함께 삭제돼요. 되돌릴 수 없어요.</string>
+    <string name="goal_deleted">목표를 삭제했어요</string>
+    <string name="next_step_todo_detail">할 일 상세 화면은 다음 단계에서 연결돼요</string>
 
     <string name="progress_content_description">진행률 %1$d퍼센트, %3$d칸 중 %2$d칸 완료</string>
 </resources>
