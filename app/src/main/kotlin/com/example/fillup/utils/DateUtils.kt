@@ -42,6 +42,22 @@ object DateUtils {
     fun monthDay(time: Long): String =
         SimpleDateFormat("M월 d일", Locale.KOREAN).format(Date(time))
 
+    /** 서머타임이 있어도 정확하도록 하루 = 24시간으로 더하지 않고 달력 기준으로 이동 */
+    fun addDays(time: Long, days: Int): Long =
+        Calendar.getInstance().apply {
+            timeInMillis = time
+            add(Calendar.DAY_OF_YEAR, days)
+        }.timeInMillis
+
+    /** 두 '자정' 사이의 날짜 수 (b - a) */
+    fun daysBetween(a: Long, b: Long): Int = Math.round((b - a) / DAY_MILLIS.toDouble()).toInt()
+
+    fun dayOfMonth(time: Long): Int = Calendar.getInstance().apply { timeInMillis = time }.get(Calendar.DAY_OF_MONTH)
+
+    /** 예: 11월 26일 · 목요일 */
+    fun monthDayWeekLong(time: Long): String =
+        SimpleDateFormat("M월 d일 · EEEE", Locale.KOREAN).format(Date(time))
+
     /** 예: 11월 26일 (목) */
     fun monthDayWeek(time: Long): String =
         SimpleDateFormat("M월 d일 (E)", Locale.KOREAN).format(Date(time))
