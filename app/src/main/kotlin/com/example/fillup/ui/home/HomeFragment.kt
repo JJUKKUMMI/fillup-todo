@@ -39,6 +39,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         binding.fab.setOnClickListener { openAddGoal() }
         binding.btnAdd.setOnClickListener { openAddGoal() }
 
+        childFragmentManager.setFragmentResultListener(
+            GoalAddBottomSheet.REQUEST_KEY, viewLifecycleOwner,
+        ) { _, result ->
+            showMessage(getString(R.string.goal_added, GoalAddBottomSheet.titleFrom(result)))
+        }
+
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->
@@ -49,18 +55,21 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
     }
 
-    // TODO(Phase 1-4): 목표 추가 BottomSheet 연결
-    private fun openAddGoal() = showNextStep(getString(R.string.next_step_goal_add))
+    private fun openAddGoal() {
+        // 빠르게 두 번 눌러도 시트가 하나만 뜨도록
+        if (childFragmentManager.findFragmentByTag(GoalAddBottomSheet.TAG) != null) return
+        GoalAddBottomSheet().show(childFragmentManager, GoalAddBottomSheet.TAG)
+    }
 
     // TODO(Phase 1-2): 목표 상세 화면 연결
     private fun openGoalDetail(goal: Goal) =
-        showNextStep(getString(R.string.next_step_goal_detail, goal.title))
+        showMessage(getString(R.string.next_step_goal_detail, goal.title))
 
     // TODO(Phase 1-2/1-3): 할 일 칸 → 할 일 상세, 할 일 없는 챕터 칸 → 목표 상세의 해당 챕터
     @Suppress("UNUSED_PARAMETER")
     private fun onProgressCellClick(goal: Goal, cell: ProgressCell) = openGoalDetail(goal)
 
-    private fun showNextStep(message: String) {
+    private fun showMessage(message: String) {
         Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT)
             .setAnchorView(binding.fab)
             .show()
