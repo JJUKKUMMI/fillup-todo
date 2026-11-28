@@ -3,9 +3,11 @@ package com.example.fillup.data.repository
 import androidx.room.withTransaction
 import com.example.fillup.data.db.FillUpDatabase
 import com.example.fillup.data.model.Chapter
+import com.example.fillup.data.model.FocusSession
 import com.example.fillup.data.model.Goal
 import com.example.fillup.data.model.GoalGroup
 import com.example.fillup.data.model.GoalWithChapters
+import com.example.fillup.data.model.TimerPreset
 import com.example.fillup.data.model.Todo
 import com.example.fillup.data.model.TodoWithContext
 import kotlinx.coroutines.flow.Flow
@@ -21,6 +23,8 @@ class FillUpRepository(private val db: FillUpDatabase) {
     private val goalDao = db.goalDao()
     private val chapterDao = db.chapterDao()
     private val todoDao = db.todoDao()
+    private val focusDao = db.focusDao()
+    private val presetDao = db.timerPresetDao()
 
     // ── 조회 ──────────────────────────────────────────────
     fun observeGroups(): Flow<List<GoalGroup>> = groupDao.observeAll()
@@ -29,6 +33,28 @@ class FillUpRepository(private val db: FillUpDatabase) {
     fun observeTodo(todoId: Long): Flow<Todo?> = todoDao.observe(todoId)
     fun observeCompletedTimes(from: Long, to: Long): Flow<List<Long>> =
         todoDao.observeCompletedTimes(from, to)
+
+    // ── 집중 ──────────────────────────────────────────────
+    fun observeOpenTodos(): Flow<List<TodoWithContext>> = todoDao.observeOpenWithContext()
+    fun observeTodoWithContext(todoId: Long): Flow<TodoWithContext?> = todoDao.observeWithContext(todoId)
+    fun observeFocusSessions(from: Long, to: Long): Flow<List<FocusSession>> = focusDao.observeBetween(from, to)
+
+    /** 세션 저장. 연결된 할 일이 있으면 목표 id 도 함께 기록 (목표별 집중 시간 통계용) */
+    suspend fun saveFocusSession(session: FocusSession): Long {
+        val goalId = session.todoId?.let { todoDao.goalIdOf(it) }
+        return focusDao.insert(session.copy(goalId = goalId))
+    }
+
+    // ── 내 타이머 ─────────────────────────────────────────
+    fun observeTimerPresets(): Flow<List<TimerPreset>> = presetDao.observeAll()
+
+    suspend fun addTimerPreset(name: String, minutes: Int): Long =
+        presetDao.insert(TimerPreset(name = name.trim(), minutes = minutes, sortOrder = presetDao.nextSortOrder()))
+
+    suspend fun updateTimerPreset(preset: TimerPreset, name: String, minutes: Int) =
+        presetDao.update(preset.copy(name = name.trim(), minutes = minutes))
+
+    suspend fun deleteTimerPreset(preset: TimerPreset) = presetDao.delete(preset)
 
     /** 오늘 탭: 기간 내 마감/완료 할 일 + 기한 초과 할 일 (목표·챕터 이름 포함) */
     fun observeTodosForRange(from: Long, to: Long): Flow<List<TodoWithContext>> =

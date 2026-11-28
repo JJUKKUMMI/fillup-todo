@@ -1,6 +1,7 @@
 package com.example.fillup.data.db
 
 import androidx.room.TypeConverter
+import com.example.fillup.data.model.FocusMode
 import com.example.fillup.data.model.Priority
 
 class Converters {
@@ -10,4 +11,11 @@ class Converters {
     @TypeConverter
     fun stringToPriority(value: String): Priority =
         runCatching { Priority.valueOf(value) }.getOrDefault(Priority.MEDIUM)
+
+    @TypeConverter
+    fun focusModeToString(mode: FocusMode): String = mode.name
+
+    @TypeConverter
+    fun stringToFocusMode(value: String): FocusMode =
+        runCatching { FocusMode.valueOf(value) }.getOrDefault(FocusMode.POMODORO)
 }
