@@ -119,5 +119,18 @@
     <string name="error_empty_todo_title">할 일 이름을 입력해 주세요</string>
     <string name="todo_saved">저장했어요</string>
 
+    <!-- 오늘 -->
+    <string name="today_section_overdue">기한 초과</string>
+    <string name="today_section_due_today">오늘 마감</string>
+    <string name="today_section_due_on">%s 마감</string>
+    <string name="today_section_done">완료</string>
+    <string name="today_yesterday">어제</string>
+    <string name="today_days_ago">%d일 전</string>
+    <string name="today_context">%1$s › %2$s</string>
+    <string name="today_empty_today">오늘 마감인 할 일이 없어요</string>
+    <string name="today_empty_date">이 날은 마감인 할 일이 없어요</string>
+    <string name="today_empty_desc">할 일 상세에서 마감일을 정하면\n여기에 모여요.</string>
+    <string name="weekday_today_description">%s, 오늘</string>
+
     <string name="progress_content_description">진행률 %1$d퍼센트, %3$d칸 중 %2$d칸 완료</string>
 </resources>
