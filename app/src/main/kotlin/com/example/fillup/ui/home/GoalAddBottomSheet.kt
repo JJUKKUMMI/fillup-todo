@@ -7,8 +7,7 @@ import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import androidx.core.content.ContextCompat
 import com.example.fillup.ui.common.ColorPaletteView
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import com.example.fillup.utils.hideKeyboard
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.setFragmentResult
@@ -41,7 +40,7 @@ class GoalAddBottomSheet : BottomSheetDialogFragment(R.layout.sheet_goal_add) {
         binding.inputGroup.setAdapter(groupAdapter)
         // 입력이 없는 드롭다운이라 포커스를 받으면 이전 필드의 키보드를 내린다
         binding.inputGroup.setOnFocusChangeListener { v, hasFocus ->
-            if (hasFocus) ViewCompat.getWindowInsetsController(v)?.hide(WindowInsetsCompat.Type.ime())
+            if (hasFocus) v.hideKeyboard()
         }
         binding.inputGroup.setOnItemClickListener { _, _, position, _ ->
             viewModel.selectGroup(groupAdapter.getItem(position))
