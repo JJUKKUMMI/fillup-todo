@@ -4,6 +4,8 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.fillup.data.db.FillUpDatabase
+import com.example.fillup.data.model.CalendarEvent
+import com.example.fillup.data.model.EventType
 import com.example.fillup.data.repository.FillUpRepository
 import com.example.fillup.data.repository.GroupChoice
 import com.example.fillup.utils.ProgressCalculator
@@ -110,6 +112,39 @@ class RepositoryTest {
         assertEquals("목표", result.first().goalTitle)
         assertEquals("CH1", result.first().chapterTitle)
         assertEquals(7, result.first().goalColor)
+    }
+
+    @Test fun calendar_dueTodosAndEvents_withGoalInfo() = runBlocking {
+        val day = 24L * 60 * 60 * 1000
+        val from = 200 * day
+        val to = from + 35 * day
+        val goalId = repo.createGoal("이론", 5, GroupChoice.None, firstChapterTitle = "CH1")
+        val chapterId = repo.observeGoal(goalId).first()!!.chapters.single().chapter.id
+        val inRange = repo.addTodo(chapterId, "범위 안").also {
+            repo.updateTodo(repo.observeTodo(it).first()!!.copy(dueDate = from + 3 * day))
+        }
+        repo.addTodo(chapterId, "범위 밖").also {
+            repo.updateTodo(repo.observeTodo(it).first()!!.copy(dueDate = to + day))
+        }
+        repo.setTodoCompleted(inRange, true) // 완료해도 캘린더에는 남는다
+
+        repo.addEvent(CalendarEvent(title = "  기말고사 ", date = from + 10 * day, goalId = goalId, type = EventType.EXAM))
+        repo.addEvent(CalendarEvent(title = "기타 일정", date = from + 11 * day))
+
+        val todos = repo.observeTodosDueBetween(from, to).first()
+        assertEquals(listOf("범위 안"), todos.map { it.todo.title })
+
+        val events = repo.observeEvents(from, to).first()
+        assertEquals(listOf("기말고사", "기타 일정"), events.map { it.event.title }) // 앞뒤 공백 제거
+        assertEquals("이론", events[0].goalTitle)
+        assertEquals(5, events[0].goalColor)
+        assertNull(events[1].goalTitle)
+
+        // 목표를 지워도 일정은 남고 연결만 풀린다 (SET_NULL)
+        repo.deleteGoal(repo.observeGoal(goalId).first()!!.goal)
+        val after = repo.observeEvents(from, to).first()
+        assertEquals(2, after.size)
+        assertNull(after[0].event.goalId)
     }
 
     @Test fun fullScenario() = runBlocking {

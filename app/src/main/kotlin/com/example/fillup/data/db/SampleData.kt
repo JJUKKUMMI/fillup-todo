@@ -1,7 +1,9 @@
 package com.example.fillup.data.db
 
 import androidx.room.withTransaction
+import com.example.fillup.data.model.CalendarEvent
 import com.example.fillup.data.model.Chapter
+import com.example.fillup.data.model.EventType
 import com.example.fillup.data.model.Goal
 import com.example.fillup.data.model.GoalGroup
 import com.example.fillup.data.model.Priority
@@ -85,6 +87,17 @@ internal object SampleData {
             completedAt = now - 3 * day,
         )
         addChapter(db, portfolio, "배포", 2, emptyList(), chapterDone = false)
+
+        // ── 캘린더 일정 (진행률과 무관하게 날짜만 표시) ──────────────────
+        db.eventDao().insert(
+            CalendarEvent(title = "기말고사", date = DateUtils.addDays(today, 18), goalId = theory, type = EventType.EXAM),
+        )
+        db.eventDao().insert(
+            CalendarEvent(
+                title = "과제 제출", date = DateUtils.addDays(today, 17), goalId = project,
+                type = EventType.ASSIGNMENT,
+            ),
+        )
     }
 
     private suspend fun addChapter(

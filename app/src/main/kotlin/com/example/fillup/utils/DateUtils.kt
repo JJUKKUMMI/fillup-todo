@@ -49,6 +49,35 @@ object DateUtils {
             add(Calendar.DAY_OF_YEAR, days)
         }.timeInMillis
 
+    /** 그 달 1일 자정 */
+    fun startOfMonth(time: Long): Long =
+        Calendar.getInstance().apply {
+            timeInMillis = startOfToday(time)
+            set(Calendar.DAY_OF_MONTH, 1)
+        }.timeInMillis
+
+    fun addMonths(monthStart: Long, months: Int): Long =
+        Calendar.getInstance().apply {
+            timeInMillis = monthStart
+            add(Calendar.MONTH, months)
+        }.timeInMillis
+
+    fun daysInMonth(monthStart: Long): Int =
+        Calendar.getInstance().apply { timeInMillis = monthStart }.getActualMaximum(Calendar.DAY_OF_MONTH)
+
+    /** 일요일=0 .. 토요일=6 (캘린더는 일요일 시작) */
+    fun sundayIndex(time: Long): Int =
+        Calendar.getInstance().apply { timeInMillis = time }.get(Calendar.DAY_OF_WEEK) - 1
+
+    /** 예: 2026. 12. 14. 월요일 */
+    fun fullDate(time: Long): String = SimpleDateFormat("yyyy. M. d. EEEE", Locale.KOREAN).format(Date(time))
+
+    /** 예: 11월 26일 목요일 */
+    fun monthDayWeekday(time: Long): String = SimpleDateFormat("M월 d일 EEEE", Locale.KOREAN).format(Date(time))
+
+    /** 예: 2026년 11월 */
+    fun yearMonth(time: Long): String = SimpleDateFormat("yyyy년 M월", Locale.KOREAN).format(Date(time))
+
     /** 두 '자정' 사이의 날짜 수 (b - a) */
     fun daysBetween(a: Long, b: Long): Int = Math.round((b - a) / DAY_MILLIS.toDouble()).toInt()
 
