@@ -8,8 +8,6 @@
     <string name="tab_focus">집중</string>
     <string name="tab_calendar">캘린더</string>
     <string name="tab_stats">통계</string>
-    <string name="coming_soon">준비 중이에요</string>
-    <string name="coming_soon_desc">곧 이 화면도 채워질 거예요.</string>
 
     <!-- 홈 -->
     <string name="home_title">채워가는 오늘</string>
@@ -250,4 +248,29 @@
     <string name="focus_notification_text">%d분을 꽉 채웠어요. 잠깐 쉬어 가세요.</string>
 
     <string name="progress_content_description">진행률 %1$d퍼센트, %3$d칸 중 %2$d칸 완료</string>
+
+    <!-- 통계 -->
+    <string name="stats_subtitle">한 주 동안 얼마나 채웠는지 돌아봐요</string>
+    <string name="stats_this_week">이번 주</string>
+    <string name="stats_prev_week">지난주</string>
+    <string name="stats_next_week">다음 주</string>
+    <string name="stats_week_range">%1$s – %2$s</string>
+    <string name="stats_done_label">완료한 할 일</string>
+    <string name="stats_focus_label">집중 시간</string>
+    <string name="stats_done_count">%d개</string>
+    <string name="stats_diff_up">지난주보다 +%s</string>
+    <string name="stats_diff_down">지난주보다 −%s</string>
+    <string name="stats_diff_same">지난주와 같아요</string>
+    <string name="stats_chart_title">요일별 기록</string>
+    <string name="stats_mode_done">할 일</string>
+    <string name="stats_mode_focus">집중</string>
+    <string name="stats_weekdays">월화수목금토일</string>
+    <string name="stats_chart_description_done">요일별 완료한 할 일: %s</string>
+    <string name="stats_chart_description_focus">요일별 집중 시간: %s</string>
+    <string name="stats_focus_by_goal">목표별 집중 시간</string>
+    <string name="stats_focus_no_goal">목표 없이 집중</string>
+    <string name="stats_focus_empty">이 주에는 집중 기록이 없어요. 집중 탭에서 타이머를 시작해 보세요.</string>
+    <string name="stats_goal_progress">목표별 진행률</string>
+    <string name="stats_goal_meta">%1$d / %2$d칸</string>
+    <string name="stats_goals_empty">진행 중인 목표가 없어요</string>
 </resources>

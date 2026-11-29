@@ -33,6 +33,7 @@ class FillUpRepository(private val db: FillUpDatabase) {
     fun observeGroups(): Flow<List<GoalGroup>> = groupDao.observeAll()
     fun observeActiveGoals(): Flow<List<GoalWithChapters>> = goalDao.observeActiveWithChapters()
     fun observeGoal(goalId: Long): Flow<GoalWithChapters?> = goalDao.observeWithChapters(goalId)
+    fun observeAllGoals(): Flow<List<Goal>> = goalDao.observeAll()
     fun observeTodo(todoId: Long): Flow<Todo?> = todoDao.observe(todoId)
     fun observeCompletedTimes(from: Long, to: Long): Flow<List<Long>> =
         todoDao.observeCompletedTimes(from, to)

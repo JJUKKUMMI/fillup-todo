@@ -14,7 +14,7 @@ import androidx.fragment.app.commit
 import com.example.fillup.databinding.ActivityMainBinding
 import com.example.fillup.ui.calendar.CalendarFragment
 import com.example.fillup.ui.common.GoalNavigator
-import com.example.fillup.ui.common.PlaceholderFragment
+import com.example.fillup.ui.stats.StatsFragment
 import com.example.fillup.ui.detail.GoalDetailFragment
 import com.example.fillup.ui.focus.FocusFragment
 import com.example.fillup.ui.home.HomeFragment
@@ -100,6 +100,8 @@ class MainActivity : AppCompatActivity(), GoalNavigator {
             add(R.id.fragment_container, GoalDetailFragment.newInstance(goalId, focusChapterId), GoalDetailFragment.TAG)
             addToBackStack(GoalDetailFragment.TAG)
         }
+        // commit 은 비동기라 같은 프레임의 두 번째 탭은 위 검사를 통과해 버린다 → 바로 반영
+        fm.executePendingTransactions()
     }
 
     /** 상세 화면이 떠 있는 동안에는 하단 탭을 숨긴다 */
@@ -130,6 +132,6 @@ class MainActivity : AppCompatActivity(), GoalNavigator {
         Tab.TODAY -> TodayFragment()
         Tab.FOCUS -> FocusFragment()
         Tab.CALENDAR -> CalendarFragment()
-        Tab.STATS -> PlaceholderFragment.newInstance(R.string.tab_stats, R.drawable.ic_stats)
+        Tab.STATS -> StatsFragment()
     }
 }

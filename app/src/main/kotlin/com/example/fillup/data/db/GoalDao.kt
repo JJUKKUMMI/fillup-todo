@@ -22,6 +22,10 @@ interface GoalDao {
     @Query("SELECT * FROM goals WHERE id = :goalId")
     fun observeWithChapters(goalId: Long): Flow<GoalWithChapters?>
 
+    /** 보관된 목표 포함 전체 (통계: 집중 기록의 목표 이름·색) */
+    @Query("SELECT * FROM goals ORDER BY sort_order, id")
+    fun observeAll(): Flow<List<Goal>>
+
     /** 새 목표의 기본 색을 고를 때 사용 (보관되지 않은 목표들의 색) */
     @Query("SELECT color FROM goals WHERE is_archived = 0")
     suspend fun activeColors(): List<Int>
