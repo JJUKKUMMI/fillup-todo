@@ -100,6 +100,8 @@ class MainActivity : AppCompatActivity(), GoalNavigator {
             add(R.id.fragment_container, GoalDetailFragment.newInstance(goalId, focusChapterId), GoalDetailFragment.TAG)
             addToBackStack(GoalDetailFragment.TAG)
         }
+        // commit 은 비동기라 같은 프레임의 두 번째 탭은 위 검사를 통과해 버린다 → 바로 반영
+        fm.executePendingTransactions()
     }
 
     /** 상세 화면이 떠 있는 동안에는 하단 탭을 숨긴다 */
