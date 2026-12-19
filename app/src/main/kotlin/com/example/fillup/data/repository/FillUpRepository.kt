@@ -34,6 +34,13 @@ class FillUpRepository(private val db: FillUpDatabase) {
     fun observeActiveGoals(): Flow<List<GoalWithChapters>> = goalDao.observeActiveWithChapters()
     fun observeGoal(goalId: Long): Flow<GoalWithChapters?> = goalDao.observeWithChapters(goalId)
     fun observeAllGoals(): Flow<List<Goal>> = goalDao.observeAll()
+    fun observeArchivedGoals(): Flow<List<GoalWithChapters>> = goalDao.observeArchivedWithChapters()
+
+    // ── 보관함 ────────────────────────────────────────────
+    /** 보관하면 홈·오늘·캘린더·집중 목록에서 빠지고, 기록(통계)은 그대로 남는다 */
+    suspend fun archiveGoal(goalId: Long) = goalDao.setArchived(goalId, true, System.currentTimeMillis())
+
+    suspend fun unarchiveGoal(goalId: Long) = goalDao.setArchived(goalId, false, null)
     fun observeTodo(todoId: Long): Flow<Todo?> = todoDao.observe(todoId)
     fun observeCompletedTimes(from: Long, to: Long): Flow<List<Long>> =
         todoDao.observeCompletedTimes(from, to)

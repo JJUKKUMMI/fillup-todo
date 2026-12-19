@@ -16,10 +16,12 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.LinearSmoothScroller
 import androidx.recyclerview.widget.RecyclerView
+import com.example.fillup.FillUpApp
 import com.example.fillup.R
 import com.example.fillup.data.model.Chapter
 import com.example.fillup.data.model.Todo
 import com.example.fillup.databinding.FragmentGoalDetailBinding
+import com.example.fillup.ui.common.AppMessenger
 import com.example.fillup.ui.common.showConfirmDialog
 import com.example.fillup.ui.common.showTextInputDialog
 import com.example.fillup.ui.todo.TodoDetailBottomSheet
@@ -39,6 +41,8 @@ class GoalDetailFragment : Fragment(R.layout.fragment_goal_detail), GoalDetailAd
     private lateinit var adapter: GoalDetailAdapter
     private var pendingFocusChapterId: Long? = null
     private var closing = false
+    /** 직전 진행률 (-1 = 아직 모름). 100% 로 '바뀌는 순간'만 알리기 위해 */
+    private var lastPercent = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -91,6 +95,7 @@ class GoalDetailFragment : Fragment(R.layout.fragment_goal_detail), GoalDetailAd
             GoalDetailUiState.Deleted -> close()
             is GoalDetailUiState.Content -> {
                 binding.title.text = state.goal.title
+                promptArchiveIfJustCompleted(state)
                 adapter.submitList(state.items) {
                     val id = pendingFocusChapterId ?: return@submitList
                     pendingFocusChapterId = null
@@ -126,27 +131,62 @@ class GoalDetailFragment : Fragment(R.layout.fragment_goal_detail), GoalDetailAd
 
     private fun showGoalMenu(anchor: View) {
         val content = viewModel.uiState.value as? GoalDetailUiState.Content ?: return
+        val archived = content.goal.isArchived
         PopupMenu(requireContext(), anchor).apply {
             menu.add(0, MENU_RENAME, 0, R.string.action_rename)
-            menu.add(0, MENU_DELETE, 1, R.string.action_delete)
+            menu.add(0, MENU_ARCHIVE, 1, if (archived) R.string.archive_restore else R.string.archive_action)
+            menu.add(0, MENU_DELETE, 2, R.string.action_delete)
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
                     MENU_RENAME -> showTextInputDialog(
                         requireContext(), R.string.goal_rename_title, R.string.action_save,
                         initial = content.goal.title,
                     ) { viewModel.renameGoal(it) }
+                    MENU_ARCHIVE -> if (archived) unarchiveAndClose() else archiveAndClose()
                     MENU_DELETE -> showConfirmDialog(
                         requireContext(),
                         getString(R.string.goal_delete_title),
                         getString(R.string.goal_delete_message, content.goal.title),
                     ) {
-                        parentFragmentManager.setFragmentResult(RESULT_GOAL_DELETED, Bundle())
                         viewModel.deleteGoal()
+                        (activity as? AppMessenger)?.showAppMessage(getString(R.string.goal_deleted))
                     }
                 }
                 true
             }
         }.show()
+    }
+
+    /** 보관하고 상세를 닫는다. 닫힌 뒤 보이는 화면에 '되돌리기' 알림 */
+    private fun archiveAndClose() {
+        val goal = (viewModel.uiState.value as? GoalDetailUiState.Content)?.goal ?: return
+        val app = requireActivity().application as FillUpApp
+        viewModel.archiveGoal()
+        close()
+        (activity as? AppMessenger)?.showAppMessage(
+            getString(R.string.archive_done, goal.title), R.string.action_undo,
+        ) { app.appScope.launch { app.repository.unarchiveGoal(goal.id) } }
+    }
+
+    private fun unarchiveAndClose() {
+        val goal = (viewModel.uiState.value as? GoalDetailUiState.Content)?.goal ?: return
+        val app = requireActivity().application as FillUpApp
+        viewModel.unarchiveGoal()
+        close()
+        (activity as? AppMessenger)?.showAppMessage(
+            getString(R.string.archive_restored, goal.title), R.string.action_undo,
+        ) { app.appScope.launch { app.repository.archiveGoal(goal.id) } }
+    }
+
+    /** 할 일을 체크해서 100% 가 되는 순간 한 번: 보관함으로 옮길지 묻는다 */
+    private fun promptArchiveIfJustCompleted(content: GoalDetailUiState.Content) {
+        val percent = (content.items.firstOrNull() as? GoalDetailItem.Summary)?.progress?.percent ?: return
+        val before = lastPercent
+        lastPercent = percent
+        if (before !in 0..99 || percent != 100 || content.goal.isArchived) return
+        Snackbar.make(binding.root, R.string.archive_prompt, UNDO_DURATION_MS)
+            .setAction(R.string.archive_action) { archiveAndClose() }
+            .show()
     }
 
     // ── Adapter callbacks ─────────────────────────────────
@@ -257,11 +297,9 @@ class GoalDetailFragment : Fragment(R.layout.fragment_goal_detail), GoalDetailAd
         private const val ARG_FOCUS_CHAPTER_ID = "focusChapterId"
         private const val NO_ID = -1L
 
-        /** 목표 삭제 후 홈에 알림을 띄우기 위한 결과 키 */
-        const val RESULT_GOAL_DELETED = "goal_deleted"
-
         private const val MENU_RENAME = 1
         private const val MENU_DELETE = 2
+        private const val MENU_ARCHIVE = 3
         private const val UNDO_DURATION_MS = 5_000
 
         fun newInstance(goalId: Long, focusChapterId: Long?) = GoalDetailFragment().apply {

@@ -119,6 +119,8 @@ class GoalDetailAdapter(private val callbacks: Callbacks) :
             if (due != null) {
                 val days = ((due - DateUtils.startOfToday()) / DateUtils.DAY_MILLIS).toInt()
                 val (text, tone) = when {
+                    // 다 채운 목표는 마감이 지났어도 경고 대신 날짜만
+                    item.progress.percent >= 100 -> ctx.getString(R.string.goal_meta_due, DateUtils.monthDay(due)) to R.color.text_sub
                     days < 0 -> ctx.getString(R.string.detail_due_over) to R.color.danger
                     days == 0 -> ctx.getString(R.string.detail_due_today) to R.color.danger
                     days <= 7 -> ctx.getString(R.string.detail_due_dday, days) to R.color.goal_orange

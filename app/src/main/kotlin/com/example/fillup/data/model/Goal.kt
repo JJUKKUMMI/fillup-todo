@@ -33,5 +33,7 @@ data class Goal(
     @ColumnInfo(name = "sort_order") val sortOrder: Int = 0,
     /** 완료 목표 보관함(Phase 3)으로 이동했는지 */
     @ColumnInfo(name = "is_archived") val isArchived: Boolean = false,
+    /** 보관한 시각. 보관 해제하면 null (v5 에서 추가) */
+    @ColumnInfo(name = "archived_at") val archivedAt: Long? = null,
     @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
 )

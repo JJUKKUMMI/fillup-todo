@@ -6,4 +6,7 @@ interface GoalNavigator {
      * @param focusChapterId 진행률 바의 칸을 눌러 들어온 경우 해당 챕터로 스크롤
      */
     fun openGoalDetail(goalId: Long, focusChapterId: Long? = null)
+
+    /** 완료 목표 보관함 */
+    fun openArchive()
 }

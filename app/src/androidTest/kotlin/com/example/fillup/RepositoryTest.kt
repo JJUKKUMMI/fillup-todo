@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
@@ -145,6 +146,27 @@ class RepositoryTest {
         val after = repo.observeEvents(from, to).first()
         assertEquals(2, after.size)
         assertNull(after[0].event.goalId)
+    }
+
+    @Test fun archive_hidesGoalFromActiveListsButKeepsRecords() = runBlocking {
+        val goalId = repo.createGoal("시험", 3, GroupChoice.None, firstChapterTitle = "CH1")
+        val chapterId = repo.observeGoal(goalId).first()!!.chapters.single().chapter.id
+        val todoId = repo.addTodo(chapterId, "복습")
+        repo.setTodoCompleted(todoId, true)
+
+        repo.archiveGoal(goalId)
+        assertEquals(emptyList<Long>(), repo.observeActiveGoals().first().map { it.goal.id })
+        assertEquals(emptyList<Long>(), repo.observeOpenTodos().first().map { it.todo.id })
+        val archived = repo.observeArchivedGoals().first().single()
+        assertEquals(goalId, archived.goal.id)
+        assertNotNull(archived.goal.archivedAt)
+        // 완료 기록은 남아 통계에 계속 잡힌다
+        assertEquals(1, repo.observeCompletedTimes(0, Long.MAX_VALUE).first().size)
+
+        repo.unarchiveGoal(goalId)
+        assertEquals(listOf(goalId), repo.observeActiveGoals().first().map { it.goal.id })
+        assertEquals(emptyList<Long>(), repo.observeArchivedGoals().first().map { it.goal.id })
+        assertNull(repo.observeGoal(goalId).first()!!.goal.archivedAt)
     }
 
     @Test fun fullScenario() = runBlocking {
