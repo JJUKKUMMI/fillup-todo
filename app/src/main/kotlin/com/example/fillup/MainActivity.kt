@@ -13,25 +13,29 @@ import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
 import com.example.fillup.databinding.ActivityMainBinding
 import com.example.fillup.ui.calendar.CalendarFragment
+import com.example.fillup.ui.archive.ArchiveFragment
+import com.example.fillup.ui.common.AppMessenger
 import com.example.fillup.ui.common.GoalNavigator
-import com.example.fillup.ui.stats.StatsFragment
 import com.example.fillup.ui.detail.GoalDetailFragment
 import com.example.fillup.ui.focus.FocusFragment
 import com.example.fillup.ui.home.HomeFragment
+import com.example.fillup.ui.stats.StatsFragment
 import com.example.fillup.ui.today.TodayFragment
+import com.google.android.material.snackbar.Snackbar
 
 /**
  * 하단 탭 5개를 Fragment show/hide 로 전환한다.
  * replace 대신 show/hide 를 쓰면 탭을 오가도 스크롤 위치 등 화면 상태가 유지된다.
- * 목표 상세는 현재 탭 위에 back stack 으로 쌓고, 그동안 하단 탭은 숨긴다.
+ * 목표 상세·보관함은 현재 화면 위에 back stack 으로 쌓고, 그동안 하단 탭은 숨긴다.
  */
-class MainActivity : AppCompatActivity(), GoalNavigator {
+class MainActivity : AppCompatActivity(), GoalNavigator, AppMessenger {
 
     private lateinit var binding: ActivityMainBinding
 
     companion object {
         /** 알림에서 열 때: 집중 탭으로 이동 */
         const val EXTRA_OPEN_FOCUS = "open_focus"
+        private const val UNDO_DURATION_MS = 5_000
     }
 
     private enum class Tab(val itemId: Int, val tag: String) {
@@ -90,18 +94,38 @@ class MainActivity : AppCompatActivity(), GoalNavigator {
     }
 
     override fun openGoalDetail(goalId: Long, focusChapterId: Long?) {
-        val fm = supportFragmentManager
         // 빠르게 두 번 눌러도 상세가 겹쳐 쌓이지 않도록
-        if (fm.findFragmentByTag(GoalDetailFragment.TAG) != null) return
+        if (supportFragmentManager.findFragmentByTag(GoalDetailFragment.TAG) != null) return
+        pushScreen(GoalDetailFragment.newInstance(goalId, focusChapterId), GoalDetailFragment.TAG)
+    }
+
+    override fun openArchive() {
+        if (supportFragmentManager.findFragmentByTag(ArchiveFragment.TAG) != null) return
+        pushScreen(ArchiveFragment(), ArchiveFragment.TAG)
+    }
+
+    /** 지금 보이는 화면(탭 또는 보관함)을 숨기고 새 화면을 위에 쌓는다. 뒤로 가면 원래대로 돌아온다. */
+    private fun pushScreen(fragment: Fragment, tag: String) {
+        val fm = supportFragmentManager
         fm.commit {
             setReorderingAllowed(true)
             setCustomAnimations(R.anim.slide_in_right, R.anim.fade_out, R.anim.fade_in, R.anim.slide_out_right)
-            Tab.entries.mapNotNull { fm.findFragmentByTag(it.tag) }.filterNot { it.isHidden }.forEach { hide(it) }
-            add(R.id.fragment_container, GoalDetailFragment.newInstance(goalId, focusChapterId), GoalDetailFragment.TAG)
-            addToBackStack(GoalDetailFragment.TAG)
+            fm.fragments.filter { it.id == R.id.fragment_container && !it.isHidden }.forEach { hide(it) }
+            add(R.id.fragment_container, fragment, tag)
+            addToBackStack(tag)
         }
         // commit 은 비동기라 같은 프레임의 두 번째 탭은 위 검사를 통과해 버린다 → 바로 반영
         fm.executePendingTransactions()
+    }
+
+    override fun showAppMessage(message: String, actionLabel: Int?, action: (() -> Unit)?) {
+        // 화면을 닫는 중이면(popBackStack) 닫힌 뒤 하단 탭이 다시 보일 때 띄운다
+        binding.root.post {
+            val snackbar = Snackbar.make(binding.root, message, if (action != null) UNDO_DURATION_MS else Snackbar.LENGTH_SHORT)
+            if (binding.bottomNav.isVisible) snackbar.setAnchorView(binding.bottomNav)
+            if (actionLabel != null && action != null) snackbar.setAction(actionLabel) { action() }
+            snackbar.show()
+        }
     }
 
     /** 상세 화면이 떠 있는 동안에는 하단 탭을 숨긴다 */

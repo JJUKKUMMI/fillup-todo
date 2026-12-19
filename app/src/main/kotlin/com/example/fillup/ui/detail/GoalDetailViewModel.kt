@@ -14,6 +14,7 @@ import com.example.fillup.data.model.GoalWithChapters
 import com.example.fillup.data.model.Todo
 import com.example.fillup.data.repository.FillUpRepository
 import com.example.fillup.utils.ProgressCalculator
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +33,7 @@ sealed interface GoalDetailUiState {
 
 class GoalDetailViewModel(
     private val repository: FillUpRepository,
+    private val appScope: CoroutineScope,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -125,6 +127,15 @@ class GoalDetailViewModel(
         viewModelScope.launch { repository.renameGoal(goal, title) }
     }
 
+    // 상세 화면이 곧 닫히므로 viewModelScope 가 아니라 앱 범위에서 저장
+    fun archiveGoal() {
+        appScope.launch { repository.archiveGoal(goalId) }
+    }
+
+    fun unarchiveGoal() {
+        appScope.launch { repository.unarchiveGoal(goalId) }
+    }
+
     fun deleteGoal() {
         val goal = (uiState.value as? GoalDetailUiState.Content)?.goal ?: return
         viewModelScope.launch { repository.deleteGoal(goal) }
@@ -134,7 +145,7 @@ class GoalDetailViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as FillUpApp
-                GoalDetailViewModel(app.repository, createSavedStateHandle())
+                GoalDetailViewModel(app.repository, app.appScope, createSavedStateHandle())
             }
         }
     }
