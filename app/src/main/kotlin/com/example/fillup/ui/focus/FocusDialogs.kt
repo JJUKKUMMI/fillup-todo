@@ -22,11 +22,18 @@ private fun AlertDialog.onConfirm(block: () -> Boolean): () -> Unit {
     return confirm
 }
 
-/** 뽀모도로 집중·휴식 시간 입력 */
-fun showPomodoroDialog(context: Context, focusMinutes: Int, breakMinutes: Int, onSave: (Int, Int) -> Unit) {
+/** 뽀모도로 집중·휴식 시간과 반복 횟수 입력. onSave(집중 분, 휴식 분, 반복 횟수) */
+fun showPomodoroDialog(
+    context: Context,
+    focusMinutes: Int,
+    breakMinutes: Int,
+    rounds: Int,
+    onSave: (Int, Int, Int) -> Unit,
+) {
     val b = DialogPomodoroBinding.inflate(LayoutInflater.from(context))
     b.inputFocus.setText(focusMinutes.toString())
     b.inputBreak.setText(breakMinutes.toString())
+    b.inputRounds.setText(rounds.toString())
 
     val dialog = MaterialAlertDialogBuilder(context)
         .setTitle(R.string.focus_pomodoro_dialog_title)
@@ -38,21 +45,24 @@ fun showPomodoroDialog(context: Context, focusMinutes: Int, breakMinutes: Int, o
     fun validate(): Boolean {
         val focus = b.inputFocus.text?.toString()?.toIntOrNull()
         val rest = b.inputBreak.text?.toString()?.toIntOrNull()
+        val count = b.inputRounds.text?.toString()?.toIntOrNull()
         val error = when {
             focus == null || focus !in FocusState.MIN_MINUTES..FocusState.MAX_POMODORO_MINUTES ->
                 context.getString(R.string.focus_error_focus_range, FocusState.MAX_POMODORO_MINUTES)
             rest == null || rest !in FocusState.MIN_MINUTES..FocusState.MAX_BREAK_MINUTES ->
                 context.getString(R.string.focus_error_break_range, FocusState.MAX_BREAK_MINUTES)
+            count == null || count !in 1..FocusState.MAX_ROUNDS ->
+                context.getString(R.string.focus_error_rounds_range, FocusState.MAX_ROUNDS)
             else -> null
         }
         b.error.isVisible = error != null
         b.error.text = error
-        if (error == null) onSave(focus!!, rest!!)
+        if (error == null) onSave(focus!!, rest!!, count!!)
         return error == null
     }
 
     val confirm = dialog.onConfirm(::validate)
-    b.inputBreak.setOnEditorActionListener { _, actionId, _ ->
+    b.inputRounds.setOnEditorActionListener { _, actionId, _ ->
         if (actionId == EditorInfo.IME_ACTION_DONE) confirm()
         true
     }

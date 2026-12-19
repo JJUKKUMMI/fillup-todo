@@ -129,7 +129,7 @@ class FocusViewModel(
 
     // ── 설정 ──
     fun selectMode(mode: FocusMode) = timer.selectMode(mode)
-    fun setPomodoro(focusMinutes: Int, breakMinutes: Int) = timer.setPomodoro(focusMinutes, breakMinutes)
+    fun setPomodoro(focusMinutes: Int, breakMinutes: Int, rounds: Int) = timer.setPomodoro(focusMinutes, breakMinutes, rounds)
     fun setTimerMinutes(minutes: Int) = timer.setTimerMinutes(minutes)
     fun changeTimerMinutes(delta: Int) = timer.changeTimerMinutes(delta)
     fun selectTodo(todoId: Long?) = timer.selectTodo(todoId)
@@ -140,6 +140,8 @@ class FocusViewModel(
     }
 
     fun startBreak() = timer.startBreak()
+
+    fun skipBreak() = timer.skipBreak()
     fun reset() = timer.reset()
     fun stop() = timer.stop()
 

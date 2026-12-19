@@ -21,8 +21,11 @@ import kotlinx.coroutines.sync.withLock
 
 /** 타이머가 끝났을 때 화면에 알리는 이벤트 (다음 단계의 '집중 완료' 화면에서 사용) */
 sealed interface FocusEvent {
-    data class FocusFinished(val session: FocusSession) : FocusEvent
-    data class BreakFinished(val minutes: Int) : FocusEvent
+    /** 집중을 채움. [breakStarted] 면 뽀모도로라 휴식이 자동으로 시작됨 */
+    data class FocusFinished(val session: FocusSession, val breakStarted: Boolean = false) : FocusEvent
+
+    /** 휴식 끝. [nextRound] 가 있으면 그 회차 집중이 자동으로 시작됨 */
+    data class BreakFinished(val nextRound: Int? = null, val rounds: Int = 1) : FocusEvent
 }
 
 /**
@@ -62,10 +65,11 @@ class FocusTimer(
 
     fun selectMode(mode: FocusMode) = updateIfIdle { it.copy(mode = mode) }
 
-    fun setPomodoro(focusMinutes: Int, breakMinutes: Int) = updateIfIdle {
+    fun setPomodoro(focusMinutes: Int, breakMinutes: Int, rounds: Int = _state.value.rounds) = updateIfIdle {
         it.copy(
             pomodoroMinutes = focusMinutes.coerceIn(FocusState.MIN_MINUTES, FocusState.MAX_POMODORO_MINUTES),
             breakMinutes = breakMinutes.coerceIn(FocusState.MIN_MINUTES, FocusState.MAX_BREAK_MINUTES),
+            rounds = rounds.coerceIn(1, FocusState.MAX_ROUNDS),
         )
     }
 
@@ -108,9 +112,16 @@ class FocusTimer(
         if (s.status != FocusStatus.IDLE) return@update s
         val now = clock()
         s.copy(
-            phase = FocusPhase.BREAK, status = FocusStatus.RUNNING, sessionStartedAt = now, runningSince = now,
+            // 완료 화면에서 직접 시작한 휴식은 마지막 휴식 → 끝나면 대기
+            phase = FocusPhase.BREAK, status = FocusStatus.RUNNING, round = s.rounds, sessionStartedAt = now, runningSince = now,
             accumulatedMs = 0, pendingSessionId = null,
         )
+    }
+
+    /** 휴식 건너뛰기: 남은 회차가 있으면 다음 집중을 바로 시작, 없으면 끝 */
+    fun skipBreak() = update { s ->
+        if (!s.isBreak || s.status == FocusStatus.IDLE) return@update s
+        if (s.round < s.rounds) s.nextFocus(clock()) else s.idle()
     }
 
     /** '집중 완료' 화면 닫기 */
@@ -143,24 +154,56 @@ class FocusTimer(
             }
         }
 
-    /** 목표 시간을 다 채웠으면 기록하고 대기 상태로 (앱 안 타이머·알람·앱 시작 시 호출) */
+    /**
+     * 목표 시간을 다 채웠으면 다음 단계로 (앱 안 타이머·알람·앱 시작 시 호출).
+     * - 집중 끝: 기록 → 뽀모도로에 남은 회차가 있으면 휴식 자동 시작, 아니면 완료 화면
+     * - 휴식 끝: 남은 회차가 있으면 다음 집중 자동 시작, 아니면 대기
+     * 앱이 꺼져 있던 사이 여러 단계가 지났으면 끝난 시각 기준으로 차례대로 따라잡는다.
+     */
     suspend fun checkFinished() = mutex.withLock {
-        val s = _state.value
-        if (!s.isFinishedAt(clock())) return@withLock
-        val planned = s.plannedMs ?: return@withLock
-
-        if (s.isBreak) {
-            apply(s.idle())
-            _events.tryEmit(FocusEvent.BreakFinished(s.breakMinutes))
-            if (!isScreenVisible) FocusNotifications.showBreakFinished(appContext)
-            return@withLock
+        val start = _state.value
+        var s = start
+        var lastEvent: FocusEvent? = null
+        while (s.isFinishedAt(clock())) {
+            val planned = s.plannedMs ?: break
+            val endedAt = s.endsAt() ?: clock()
+            if (s.isBreak) {
+                if (s.round < s.rounds) {
+                    s = s.nextFocus(endedAt)
+                    lastEvent = FocusEvent.BreakFinished(s.round, s.rounds)
+                } else {
+                    s = s.idle()
+                    lastEvent = FocusEvent.BreakFinished()
+                }
+            } else {
+                val session = record(s, endedAt = endedAt, durationMs = planned, completed = true)
+                if (s.hasNextRound) {
+                    s = s.copy(
+                        phase = FocusPhase.BREAK, sessionStartedAt = endedAt, runningSince = endedAt, accumulatedMs = 0,
+                    )
+                    lastEvent = FocusEvent.FocusFinished(session, breakStarted = true)
+                } else {
+                    s = s.idle().copy(pendingSessionId = session.id)
+                    lastEvent = FocusEvent.FocusFinished(session)
+                }
+            }
         }
+        val event = lastEvent ?: return@withLock
+        apply(s)
+        _events.tryEmit(event)
+        if (!isScreenVisible) notify(event, start)
+    }
 
-        val session = record(s, endedAt = s.endsAt() ?: clock(), durationMs = planned, completed = true)
-        apply(s.idle().copy(pendingSessionId = session.id))
-        _events.tryEmit(FocusEvent.FocusFinished(session))
-        if (!isScreenVisible) {
-            FocusNotifications.showFinished(appContext, planned / FocusState.MINUTE, s.mode == FocusMode.POMODORO, s.breakMinutes)
+    private fun notify(event: FocusEvent, before: FocusState) {
+        when (event) {
+            is FocusEvent.FocusFinished -> FocusNotifications.showFinished(
+                appContext,
+                minutes = event.session.durationMs / FocusState.MINUTE,
+                isPomodoro = event.session.mode == FocusMode.POMODORO,
+                breakMinutes = before.breakMinutes,
+                breakStarted = event.breakStarted,
+            )
+            is FocusEvent.BreakFinished -> FocusNotifications.showBreakFinished(appContext, event.nextRound, event.rounds)
         }
     }
 
@@ -186,8 +229,14 @@ class FocusTimer(
     }
 
     private fun FocusState.idle() = copy(
-        status = FocusStatus.IDLE, phase = FocusPhase.FOCUS,
+        status = FocusStatus.IDLE, phase = FocusPhase.FOCUS, round = 1,
         sessionStartedAt = null, runningSince = null, accumulatedMs = 0,
+    )
+
+    /** 휴식 뒤 다음 회차 집중을 [at] 부터 시작 */
+    private fun FocusState.nextFocus(at: Long) = copy(
+        phase = FocusPhase.FOCUS, status = FocusStatus.RUNNING, round = round + 1,
+        sessionStartedAt = at, runningSince = at, accumulatedMs = 0,
     )
 
     private inline fun updateIfIdle(crossinline block: (FocusState) -> FocusState) =
@@ -224,6 +273,8 @@ class FocusTimer(
         phase = enumOrDefault(prefs.getString(K_PHASE, null), FocusPhase.FOCUS),
         pomodoroMinutes = prefs.getInt(K_POMODORO_MINUTES, FocusState.DEFAULT_POMODORO_MINUTES),
         breakMinutes = prefs.getInt(K_BREAK_MINUTES, FocusState.DEFAULT_BREAK_MINUTES),
+        rounds = prefs.getInt(K_ROUNDS, FocusState.DEFAULT_ROUNDS),
+        round = prefs.getInt(K_ROUND, 1),
         timerMinutes = prefs.getInt(K_TIMER_MINUTES, FocusState.DEFAULT_TIMER_MINUTES),
         presetName = prefs.getString(K_PRESET_NAME, null),
         todoId = prefs.getLong(K_TODO, NONE).takeIf { it != NONE },
@@ -239,6 +290,8 @@ class FocusTimer(
         putString(K_PHASE, s.phase.name)
         putInt(K_POMODORO_MINUTES, s.pomodoroMinutes)
         putInt(K_BREAK_MINUTES, s.breakMinutes)
+        putInt(K_ROUNDS, s.rounds)
+        putInt(K_ROUND, s.round)
         putInt(K_TIMER_MINUTES, s.timerMinutes)
         putString(K_PRESET_NAME, s.presetName)
         putLong(K_TODO, s.todoId ?: NONE)
@@ -259,6 +312,8 @@ class FocusTimer(
         const val K_PHASE = "phase"
         const val K_POMODORO_MINUTES = "pomodoro_minutes"
         const val K_BREAK_MINUTES = "break_minutes"
+        const val K_ROUNDS = "rounds"
+        const val K_ROUND = "round"
         const val K_TIMER_MINUTES = "timer_minutes"
         const val K_PRESET_NAME = "preset_name"
         const val K_TODO = "todo_id"

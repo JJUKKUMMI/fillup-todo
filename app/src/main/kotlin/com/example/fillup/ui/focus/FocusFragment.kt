@@ -76,6 +76,7 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {
         }
         binding.btnReset.setOnClickListener { viewModel.reset() }
         binding.btnStop.setOnClickListener { stop() }
+        binding.btnSkipBreak.setOnClickListener { viewModel.skipBreak() }
         binding.time.setOnClickListener { openTimeEditor() }
 
         // 집중 완료 화면
@@ -176,11 +177,16 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {
         // 휴식 중에는 틸 색으로 구분
         val accent = ContextCompat.getColor(ctx, if (timer.isBreak) R.color.goal_teal else R.color.primary)
         val accentSoft = ContextCompat.getColor(ctx, if (timer.isBreak) R.color.goal_teal else R.color.primary_soft)
+        val cycling = timer.mode == FocusMode.POMODORO && timer.rounds > 1
         binding.sessionBadge.text = when {
+            timer.isBreak && timer.round < timer.rounds ->
+                getString(R.string.focus_round_break_badge, timer.round + 1, timer.rounds)
             timer.isBreak -> getString(R.string.focus_break_badge)
             timer.mode == FocusMode.TIMER && timer.presetName != null -> timer.presetName
+            cycling && !idle -> getString(R.string.focus_round_badge, timer.round, timer.rounds)
             else -> getString(R.string.focus_session, state.sessionNumber)
         }
+        binding.btnSkipBreak.isVisible = timer.isBreak && !idle
         binding.sessionBadge.setTextColor(accent)
         binding.sessionBadge.backgroundTintList =
             ColorStateList.valueOf(if (timer.isBreak) GoalColors.tint(accentSoft) else accentSoft)
@@ -205,6 +211,7 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {
                 R.string.focus_caption_ready_pomodoro,
                 TimeFormat.korean(timer.pomodoroMinutes * FocusState.MINUTE),
                 TimeFormat.korean(timer.breakMinutes * FocusState.MINUTE),
+                timer.rounds,
             )
             idle -> getString(R.string.focus_caption_ready, TimeFormat.korean(planned))
             timer.isBreak -> getString(R.string.focus_caption_break, TimeFormat.korean(planned), TimeFormat.korean(state.elapsedMs))
@@ -286,9 +293,9 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {
         val timer = viewModel.uiState.value.timer
         if (timer.status != FocusStatus.IDLE) return
         when (timer.mode) {
-            FocusMode.POMODORO -> showPomodoroDialog(requireContext(), timer.pomodoroMinutes, timer.breakMinutes) { focus, rest ->
-                viewModel.setPomodoro(focus, rest)
-            }
+            FocusMode.POMODORO -> showPomodoroDialog(
+                requireContext(), timer.pomodoroMinutes, timer.breakMinutes, timer.rounds,
+            ) { focus, rest, rounds -> viewModel.setPomodoro(focus, rest, rounds) }
             FocusMode.TIMER -> showTimerDialog(requireContext(), R.string.focus_timer_dialog_title, timer.timerMinutes) { _, minutes ->
                 viewModel.setTimerMinutes(minutes)
             }
@@ -389,8 +396,21 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {
     private fun onTimerEvent(event: FocusEvent) {
         when (event) {
             // 완료 화면은 상태(pendingSessionId)로 그려지므로 여기서는 맨 위로만 올린다
-            is FocusEvent.FocusFinished -> binding.root.smoothScrollTo(0, 0)
-            is FocusEvent.BreakFinished -> tabSnackbar(getString(R.string.focus_break_finished_message), Snackbar.LENGTH_LONG).show()
+            is FocusEvent.FocusFinished -> {
+                binding.root.smoothScrollTo(0, 0)
+                if (event.breakStarted) {
+                    val timer = viewModel.uiState.value.timer
+                    tabSnackbar(
+                        getString(R.string.focus_round_done_message, timer.round, timer.rounds, timer.breakMinutes),
+                        Snackbar.LENGTH_LONG,
+                    ).show()
+                }
+            }
+            is FocusEvent.BreakFinished -> {
+                val message = event.nextRound?.let { getString(R.string.focus_next_round_message, it, event.rounds) }
+                    ?: getString(R.string.focus_break_finished_message)
+                tabSnackbar(message, Snackbar.LENGTH_LONG).show()
+            }
         }
     }
 
