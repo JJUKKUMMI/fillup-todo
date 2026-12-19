@@ -29,6 +29,9 @@ data class StatsUiState(
     val focusLastWeek: Long = 0,
     val focusByGoal: List<GoalFocus> = emptyList(),
     val goals: List<GoalStat> = emptyList(),
+    val activity: ActivitySummary = ActivitySummary(),
+    /** 잔디에서 누른 날 (null = 오늘) */
+    val activitySelected: Long? = null,
     val isLoading: Boolean = true,
 ) {
     val isCurrentWeek: Boolean get() = weekStart == DateUtils.startOfWeek(today)
@@ -69,7 +72,19 @@ class StatsViewModel(private val repository: FillUpRepository) : ViewModel() {
         }
     }
 
-    val uiState: StateFlow<StatsUiState> = combine(
+    /** 잔디: 최근 26주 기록 (보고 있는 주와 무관) */
+    private val activity = today.flatMapLatest { day ->
+        val start = ActivityModel.rangeStart(day)
+        val end = DateUtils.addDays(day, 1)
+        combine(
+            repository.observeCompletedTimes(start, end),
+            repository.observeFocusSessions(start, end),
+        ) { times, sessions -> ActivityModel.summarize(start, day, times, sessions) }
+    }
+
+    private val selectedDay = MutableStateFlow<Long?>(null)
+
+    private val baseState = combine(
         weekData,
         repository.observeActiveGoals(),
         chartMode,
@@ -87,7 +102,16 @@ class StatsViewModel(private val repository: FillUpRepository) : ViewModel() {
             goals = goals.map { GoalStat(it.goal, ProgressCalculator.calculate(it)) },
             isLoading = false,
         )
+    }
+
+    val uiState: StateFlow<StatsUiState> = combine(baseState, activity, selectedDay) { base, act, selected ->
+        base.copy(activity = act, activitySelected = selected)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StatsUiState())
+
+    /** 잔디 칸 선택 (같은 날을 다시 누르면 해제 → 오늘) */
+    fun selectActivityDay(date: Long) {
+        selectedDay.value = if (selectedDay.value == date || date == today.value) null else date
+    }
 
     fun moveWeek(delta: Int) {
         val next = DateUtils.addDays(weekStart.value, 7 * delta)

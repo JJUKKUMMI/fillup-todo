@@ -30,6 +30,99 @@
             android:textColor="@color/text_sub"
             android:textSize="13sp" />
 
+        <!-- 활동 잔디 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_card_single"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:accessibilityHeading="true"
+                    android:text="@string/activity_title"
+                    android:textAppearance="@style/TextAppearance.FillUp.Title" />
+
+                <TextView
+                    android:id="@+id/activity_streak"
+                    android:layout_width="wrap_content"
+                    android:layout_height="28dp"
+                    android:background="@drawable/bg_pill"
+                    android:backgroundTint="@color/primary_soft"
+                    android:gravity="center"
+                    android:paddingHorizontal="10dp"
+                    android:textColor="@color/primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    tools:text="연속 3일째" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/activity_summary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textAppearance="@style/TextAppearance.FillUp.Caption"
+                tools:text="최근 6개월 동안 12일 채웠어요 · 최장 연속 5일" />
+
+            <com.example.fillup.ui.stats.ActivityGrassView
+                android:id="@+id/activity_grass"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/activity_day"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textColor="@color/text_sub"
+                    android:textSize="12sp"
+                    tools:text="12월 15일 (화) · 할 일 4개" />
+
+                <!-- 범례: 적게 ▢▣▣▣■ 많이 (칸은 코드에서) -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:text="@string/activity_less"
+                    android:textAppearance="@style/TextAppearance.FillUp.Caption"
+                    android:textSize="10sp" />
+
+                <LinearLayout
+                    android:id="@+id/activity_legend"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:importantForAccessibility="noHideDescendants"
+                    android:orientation="horizontal" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:text="@string/activity_more"
+                    android:textAppearance="@style/TextAppearance.FillUp.Caption"
+                    android:textSize="10sp" />
+            </LinearLayout>
+        </LinearLayout>
+
         <!-- 주 선택 -->
         <LinearLayout
             android:layout_width="match_parent"

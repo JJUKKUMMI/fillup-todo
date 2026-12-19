@@ -273,4 +273,16 @@
     <string name="stats_goal_progress">목표별 진행률</string>
     <string name="stats_goal_meta">%1$d / %2$d칸</string>
     <string name="stats_goals_empty">진행 중인 목표가 없어요</string>
+
+    <!-- 활동 잔디 -->
+    <string name="activity_title">활동 기록</string>
+    <string name="activity_streak">연속 %d일째</string>
+    <string name="activity_streak_none">오늘 첫 칸을 채워 보세요</string>
+    <string name="activity_summary">최근 6개월 동안 %1$d일 채웠어요 · 최장 연속 %2$d일</string>
+    <string name="activity_less">적게</string>
+    <string name="activity_more">많이</string>
+    <string name="activity_day_empty">%s · 기록 없음</string>
+    <string name="activity_day_done">할 일 %d개</string>
+    <string name="activity_day_focus">집중 %s</string>
+    <string name="activity_description">활동 기록. 최근 6개월 중 %1$d일 활동, 현재 연속 %2$d일. 칸을 누르면 그날 기록을 볼 수 있어요</string>
 </resources>
