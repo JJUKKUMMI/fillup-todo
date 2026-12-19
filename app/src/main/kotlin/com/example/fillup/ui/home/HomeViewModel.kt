@@ -42,6 +42,22 @@ class HomeViewModel(private val repository: FillUpRepository) : ViewModel() {
         viewModelScope.launch { repository.setGroupExpanded(groupId, !header.expanded) }
     }
 
+    fun updateGroup(groupId: Long, name: String, color: Int) {
+        if (name.isBlank()) return
+        viewModelScope.launch {
+            val group = repository.getGroups().firstOrNull { it.id == groupId } ?: return@launch
+            repository.updateGroup(group, name, color)
+        }
+    }
+
+    /** 그룹만 지우고 안의 목표는 '그룹 없음' 으로 남긴다 (SET_NULL) */
+    fun deleteGroup(groupId: Long) {
+        viewModelScope.launch {
+            val group = repository.getGroups().firstOrNull { it.id == groupId } ?: return@launch
+            repository.deleteGroup(group)
+        }
+    }
+
     private fun buildItems(groups: List<GoalGroup>, goals: List<GoalWithChapters>): List<HomeItem> {
         val cards = goals.map { HomeItem.GoalCard(it.goal, ProgressCalculator.calculate(it)) }
         val cardsByGroup = cards.groupBy { it.goal.groupId }
