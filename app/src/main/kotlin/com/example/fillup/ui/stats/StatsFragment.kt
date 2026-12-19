@@ -4,6 +4,7 @@ import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
@@ -19,6 +20,7 @@ import com.example.fillup.databinding.ItemStatsFocusGoalBinding
 import com.example.fillup.ui.common.GoalNavigator
 import com.example.fillup.utils.DateUtils
 import com.example.fillup.utils.TimeFormat
+import com.example.fillup.utils.dp
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.abs
@@ -41,6 +43,9 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
         binding.goals.layoutManager = LinearLayoutManager(requireContext())
         binding.goals.adapter = goalAdapter
         binding.chart.setDayLabels(getString(R.string.stats_weekdays))
+        binding.activityGrass.setWeekdayLabels(getString(R.string.stats_weekdays))
+        binding.activityGrass.onDayClick = { day -> viewModel.selectActivityDay(day.date) }
+        buildLegend()
 
         binding.btnPrev.setOnClickListener { viewModel.moveWeek(-1) }
         binding.btnNext.setOnClickListener { viewModel.moveWeek(1) }
@@ -68,6 +73,8 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
     private fun render(state: StatsUiState) {
         val ctx = requireContext()
         val primary = ContextCompat.getColor(ctx, R.color.primary)
+
+        renderActivity(state)
 
         // 주 선택
         binding.weekRange.text = getString(
@@ -128,6 +135,50 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
         // 목표별 진행률
         goalAdapter.submitList(state.goals)
         binding.goalsEmpty.isVisible = !state.isLoading && state.goals.isEmpty()
+    }
+
+    private fun renderActivity(state: StatsUiState) {
+        val act = state.activity
+        val selected = state.activitySelected ?: state.today
+        binding.activityGrass.setData(
+            days = act.days,
+            selectedDate = selected,
+            color = ContextCompat.getColor(requireContext(), R.color.primary),
+            description = getString(R.string.activity_description, act.activeDays, act.currentStreak),
+        )
+        binding.activityStreak.text = if (act.currentStreak > 0) {
+            getString(R.string.activity_streak, act.currentStreak)
+        } else {
+            getString(R.string.activity_streak_none)
+        }
+        binding.activitySummary.text = getString(R.string.activity_summary, act.activeDays, act.longestStreak)
+
+        // 선택한 날 (기본: 오늘)
+        val day = act.days.lastOrNull { it.date == selected }
+        val date = DateUtils.monthDayWeek(selected)
+        binding.activityDay.text = if (day == null || !day.isActive) {
+            getString(R.string.activity_day_empty, date)
+        } else {
+            buildList {
+                add(date)
+                if (day.done > 0) add(getString(R.string.activity_day_done, day.done))
+                if (day.focusMs >= ActivityModel.MIN_FOCUS_MS) add(getString(R.string.activity_day_focus, TimeFormat.short(day.focusMs)))
+            }.joinToString(" · ")
+        }
+    }
+
+    /** 범례 칸 5개 (회색 → 진한 색) */
+    private fun buildLegend() {
+        val ctx = requireContext()
+        repeat(ActivityModel.MAX_LEVEL + 1) { level ->
+            binding.activityLegend.addView(
+                View(ctx).apply {
+                    background = ContextCompat.getDrawable(ctx, R.drawable.bg_grass_cell)
+                    backgroundTintList = ColorStateList.valueOf(binding.activityGrass.colorFor(level))
+                },
+                LinearLayout.LayoutParams(10.dp.toInt(), 10.dp.toInt()).apply { marginStart = 2.dp.toInt() },
+            )
+        }
     }
 
     private fun renderFocusByGoal(state: StatsUiState) {
