@@ -40,7 +40,7 @@
         android:paddingVertical="12dp"
         android:textColor="@color/text_primary"
         android:textSize="14sp"
-        tools:text="인증 프로토콜 정리" />
+        tools:text="인텐트 예제 실습" />
 
     <TextView
         android:id="@+id/due"
