@@ -57,6 +57,7 @@ class FocusTimerTest {
     private suspend fun sessions() = repo.observeFocusSessions(0, Long.MAX_VALUE).first()
 
     @Test fun pomodoro_finish_recordsCompletedSessionWithGoal() = runBlocking {
+        timer.setPomodoro(25, 5, rounds = 1) // 한 번만 → 끝나면 대기 + 완료 화면
         val goalId = repo.createGoal("목표", 0, GroupChoice.None, firstChapterTitle = "CH")
         val chapterId = repo.observeGoal(goalId).first()!!.chapters.single().chapter.id
         val todoId = repo.addTodo(chapterId, "할 일")
@@ -139,7 +140,7 @@ class FocusTimerTest {
 
         assertTrue(sessions().isEmpty())
         assertEquals(FocusPhase.FOCUS, timer.state.value.phase) // 휴식 후 다시 집중 단계
-        assertEquals(FocusEvent.BreakFinished(5), events.single())
+        assertEquals(FocusEvent.BreakFinished(), events.single()) // 직접 시작한 휴식은 끝나면 대기
         collector.cancel()
     }
 
@@ -174,6 +175,7 @@ class FocusTimerTest {
     }
 
     @Test fun finishing_leavesResultUntilDismissed() = runBlocking {
+        timer.setPomodoro(25, 5, rounds = 1)
         timer.start()
         now += 25 * MINUTE
         timer.checkFinished()
@@ -189,6 +191,7 @@ class FocusTimerTest {
     }
 
     @Test fun startingAgainOrBreak_clearsResult() = runBlocking {
+        timer.setPomodoro(25, 5, rounds = 1)
         timer.start()
         now += 25 * MINUTE
         timer.checkFinished()
@@ -208,6 +211,71 @@ class FocusTimerTest {
         now += 5 * MINUTE
         timer.stop().join()
         assertEquals(sessions().last().id, timer.state.value.pendingSessionId)
+    }
+
+    @Test fun pomodoro_autoCyclesFocusAndBreak_thenFinishes() = runBlocking {
+        timer.setPomodoro(25, 5, rounds = 2)
+        timer.start()
+
+        now += 25 * MINUTE
+        timer.checkFinished()
+        timer.state.value.let {
+            assertEquals(1, sessions().size)
+            assertEquals(FocusPhase.BREAK, it.phase) // 휴식 자동 시작
+            assertEquals(FocusStatus.RUNNING, it.status)
+            assertEquals(1, it.round)
+            assertEquals(null, it.pendingSessionId) // 중간 회차는 완료 화면 없음
+        }
+
+        now += 5 * MINUTE
+        timer.checkFinished()
+        timer.state.value.let {
+            assertEquals(FocusPhase.FOCUS, it.phase) // 다음 집중 자동 시작
+            assertEquals(FocusStatus.RUNNING, it.status)
+            assertEquals(2, it.round)
+        }
+
+        now += 25 * MINUTE
+        timer.checkFinished()
+        val all = sessions()
+        assertEquals(2, all.size)
+        assertEquals(FocusStatus.IDLE, timer.state.value.status) // 마지막 회차 뒤에는 끝
+        assertEquals(all.last().id, timer.state.value.pendingSessionId)
+    }
+
+    @Test fun pomodoro_catchesUpWhenAppWasClosed() = runBlocking {
+        timer.setPomodoro(25, 5, rounds = 3)
+        val start = now
+        timer.start()
+        now += 3 * 25 * MINUTE + 2 * 5 * MINUTE + 10 * MINUTE // 앱이 꺼진 사이 다 끝남
+        timer.checkFinished()
+
+        val all = sessions()
+        assertEquals(3, all.size)
+        // 각 집중은 실제로 진행됐을 시각으로 기록
+        assertEquals(listOf(start, start + 30 * MINUTE, start + 60 * MINUTE), all.map { it.startedAt })
+        assertEquals(FocusStatus.IDLE, timer.state.value.status)
+    }
+
+    @Test fun skipBreak_startsNextFocusNow_stopEndsCycle() = runBlocking {
+        timer.setPomodoro(25, 5, rounds = 3)
+        timer.start()
+        now += 25 * MINUTE
+        timer.checkFinished()
+        now += 2 * MINUTE
+
+        timer.skipBreak()
+        timer.state.value.let {
+            assertEquals(FocusPhase.FOCUS, it.phase)
+            assertEquals(2, it.round)
+            assertEquals(0L, it.elapsedAt(now)) // 지금부터 25분
+        }
+
+        now += 10 * MINUTE
+        timer.stop().join()
+        assertEquals(FocusStatus.IDLE, timer.state.value.status)
+        assertEquals(1, timer.state.value.round) // 다음 시작은 다시 1회차부터
+        assertEquals(2, sessions().size) // 1회차 25분 + 중간에 멈춘 10분
     }
 
     @Test fun stateSurvivesRecreation() = runBlocking {

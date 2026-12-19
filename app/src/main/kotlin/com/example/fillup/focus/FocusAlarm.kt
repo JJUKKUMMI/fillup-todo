@@ -79,20 +79,25 @@ object FocusNotifications {
         context.getSystemService<NotificationManager>()?.createNotificationChannel(channel)
     }
 
-    /** 집중 완료. 뽀모도로면 휴식을 권한다 */
-    fun showFinished(context: Context, minutes: Long, isPomodoro: Boolean, breakMinutes: Int) {
-        val text = if (isPomodoro) {
-            context.getString(R.string.focus_notification_text_pomodoro, minutes, breakMinutes)
-        } else {
-            context.getString(R.string.focus_notification_text, minutes)
+    /** 집중 완료. 뽀모도로면 휴식을 권하거나(마지막 회차) 자동으로 시작된 휴식을 알린다 */
+    fun showFinished(context: Context, minutes: Long, isPomodoro: Boolean, breakMinutes: Int, breakStarted: Boolean = false) {
+        val text = when {
+            breakStarted -> context.getString(R.string.focus_notification_text_break_started, minutes, breakMinutes)
+            isPomodoro -> context.getString(R.string.focus_notification_text_pomodoro, minutes, breakMinutes)
+            else -> context.getString(R.string.focus_notification_text, minutes)
         }
         show(context, context.getString(R.string.focus_notification_title), text)
     }
 
-    fun showBreakFinished(context: Context) = show(
+    /** 휴식 끝. [nextRound] 가 있으면 다음 집중이 자동으로 시작된 것 */
+    fun showBreakFinished(context: Context, nextRound: Int? = null, rounds: Int = 1) = show(
         context,
         context.getString(R.string.focus_break_notification_title),
-        context.getString(R.string.focus_break_notification_text),
+        if (nextRound != null) {
+            context.getString(R.string.focus_break_notification_next, nextRound, rounds)
+        } else {
+            context.getString(R.string.focus_break_notification_text)
+        },
     )
 
     private fun show(context: Context, title: String, text: String) {

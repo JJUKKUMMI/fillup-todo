@@ -18,6 +18,10 @@ data class FocusState(
     /** 뽀모도로 집중 / 휴식 시간 (분) */
     val pomodoroMinutes: Int = DEFAULT_POMODORO_MINUTES,
     val breakMinutes: Int = DEFAULT_BREAK_MINUTES,
+    /** 뽀모도로 반복 횟수 (집중 N번). 집중↔휴식이 자동으로 이어지고 마지막 집중 뒤에 끝난다 */
+    val rounds: Int = DEFAULT_ROUNDS,
+    /** 지금 몇 번째 집중인지 (1부터) */
+    val round: Int = 1,
     /** 타이머 모드에서 사용자가 고른 분 */
     val timerMinutes: Int = DEFAULT_TIMER_MINUTES,
     /** 불러온 '내 타이머' 이름 (예: 컴활 실기). 시간을 직접 바꾸면 해제된다 */
@@ -36,6 +40,9 @@ data class FocusState(
     val pendingSessionId: Long? = null,
 ) {
     val isBreak: Boolean get() = phase == FocusPhase.BREAK
+
+    /** 뽀모도로에서 이번 집중 다음에 (휴식 후) 집중이 더 남았는지 */
+    val hasNextRound: Boolean get() = mode == FocusMode.POMODORO && round < rounds
 
     /** 목표 시간. 스톱워치는 null */
     val plannedMs: Long?
@@ -69,6 +76,8 @@ data class FocusState(
         const val DEFAULT_POMODORO_MINUTES = 25
         const val DEFAULT_BREAK_MINUTES = 5
         const val DEFAULT_TIMER_MINUTES = 50
+        const val DEFAULT_ROUNDS = 4
+        const val MAX_ROUNDS = 12
 
         const val MIN_MINUTES = 1
         const val MAX_POMODORO_MINUTES = 120
