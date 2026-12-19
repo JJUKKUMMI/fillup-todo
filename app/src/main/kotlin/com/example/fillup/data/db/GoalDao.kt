@@ -17,6 +17,14 @@ interface GoalDao {
     @Query("SELECT * FROM goals WHERE is_archived = 0 ORDER BY sort_order, id")
     fun observeActiveWithChapters(): Flow<List<GoalWithChapters>>
 
+    /** 보관함: 보관한 목표 (최근 보관한 순) */
+    @Transaction
+    @Query("SELECT * FROM goals WHERE is_archived = 1 ORDER BY archived_at IS NULL, archived_at DESC, id DESC")
+    fun observeArchivedWithChapters(): Flow<List<GoalWithChapters>>
+
+    @Query("UPDATE goals SET is_archived = :archived, archived_at = :archivedAt WHERE id = :goalId")
+    suspend fun setArchived(goalId: Long, archived: Boolean, archivedAt: Long?)
+
     /** 목표 상세 화면 */
     @Transaction
     @Query("SELECT * FROM goals WHERE id = :goalId")
