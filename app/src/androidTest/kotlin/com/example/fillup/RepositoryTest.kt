@@ -169,6 +169,47 @@ class RepositoryTest {
         assertNull(repo.observeGoal(goalId).first()!!.goal.archivedAt)
     }
 
+    @Test fun updateGoalDetails_changesFieldsAndMovesGroup() = runBlocking {
+        val a = repo.addGroup("A", 1)
+        repo.addGoal("기존", 1, a)
+        val goalId = repo.createGoal("목표", 3, GroupChoice.None, label = "STUDY")
+        val goal = repo.observeGoal(goalId).first()!!.goal
+
+        repo.updateGoalDetails(goal, "  새 이름 ", 5, GroupChoice.Existing(a), label = "시험", dueDate = 1234L)
+        repo.observeGoal(goalId).first()!!.goal.let {
+            assertEquals("새 이름", it.title)
+            assertEquals(5, it.color)
+            assertEquals(a, it.groupId)
+            assertEquals("시험", it.label)
+            assertEquals(1234L, it.dueDate)
+            assertEquals(1, it.sortOrder) // 옮긴 그룹의 맨 뒤
+        }
+
+        // 새 그룹을 만들어 옮기고, 라벨은 비우면 없음
+        repo.updateGoalDetails(repo.observeGoal(goalId).first()!!.goal, "새 이름", 5, GroupChoice.New("B"), label = " ", dueDate = null)
+        val moved = repo.observeGoal(goalId).first()!!.goal
+        assertEquals("B", repo.getGroups().single { it.id == moved.groupId }.name)
+        assertNull(moved.label)
+        assertNull(moved.dueDate)
+    }
+
+    @Test fun groupAndChapterLabelEdits() = runBlocking {
+        val groupId = repo.addGroup("학기", 1)
+        repo.updateGroup(repo.getGroups().single(), " 2학기 ", 7)
+        repo.getGroups().single().let {
+            assertEquals("2학기", it.name)
+            assertEquals(7, it.color)
+            assertEquals(groupId, it.id)
+        }
+
+        val goalId = repo.createGoal("목표", 0, GroupChoice.None, firstChapterTitle = "CH")
+        val chapter = repo.observeGoal(goalId).first()!!.chapters.single().chapter
+        repo.setChapterLabel(chapter, " 9장 ")
+        assertEquals("9장", repo.observeGoal(goalId).first()!!.chapters.single().chapter.label)
+        repo.setChapterLabel(chapter, "") // 비우면 CH01 표시로
+        assertNull(repo.observeGoal(goalId).first()!!.chapters.single().chapter.label)
+    }
+
     @Test fun fullScenario() = runBlocking {
         val groupId = repo.addGroup("2026년 2학기", 0)
         val goalId = repo.addGoal("네트워크 보안", 0, groupId, firstChapterTitle = "CH1")

@@ -179,6 +179,43 @@ class FillUpRepository(private val db: FillUpDatabase) {
 
     suspend fun renameGoal(goal: Goal, title: String) = goalDao.update(goal.copy(title = title.trim()))
 
+    /**
+     * 목표 수정 화면에서 사용: 이름·색·그룹·라벨·마감일을 한 번에 바꾼다.
+     * 다른 그룹으로 옮기면 그 그룹의 맨 뒤에 놓고, 새 그룹이면 만들어서 옮긴다.
+     */
+    suspend fun updateGoalDetails(
+        goal: Goal,
+        title: String,
+        color: Int,
+        group: GroupChoice,
+        label: String?,
+        dueDate: Long?,
+    ) = db.withTransaction {
+        val groupId = when (group) {
+            GroupChoice.None -> null
+            is GroupChoice.Existing -> group.groupId.also { groupDao.setExpanded(it, true) }
+            is GroupChoice.New -> addGroup(group.name.trim(), color)
+        }
+        goalDao.update(
+            goal.copy(
+                title = title.trim(),
+                color = color,
+                groupId = groupId,
+                label = label?.trim()?.takeIf { it.isNotEmpty() },
+                dueDate = dueDate,
+                sortOrder = if (groupId == goal.groupId) goal.sortOrder else goalDao.nextSortOrder(groupId),
+            ),
+        )
+    }
+
+    /** 그룹 이름·색 바꾸기 */
+    suspend fun updateGroup(group: GoalGroup, name: String, color: Int) =
+        groupDao.update(group.copy(name = name.trim(), color = color))
+
+    /** 챕터 라벨 (비우면 CH01 처럼 순서로 표시) */
+    suspend fun setChapterLabel(chapter: Chapter, label: String) =
+        chapterDao.update(chapter.copy(label = label.trim().takeIf { it.isNotEmpty() }))
+
     suspend fun renameChapter(chapter: Chapter, title: String) =
         chapterDao.update(chapter.copy(title = title.trim()))
 }
