@@ -88,7 +88,7 @@
             android:textColor="@color/text_primary"
             android:textSize="16sp"
             android:textStyle="bold"
-            tools:text="인증 프로토콜 정리" />
+            tools:text="인텐트 예제 실습" />
 
         <TextView
             android:id="@+id/result_caption"

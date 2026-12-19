@@ -44,7 +44,7 @@
                 android:paddingVertical="5dp"
                 android:textSize="12sp"
                 android:textStyle="bold"
-                tools:text="CH02 · 사용자 인증" />
+                tools:text="CH02 · 액티비티와 인텐트" />
         </LinearLayout>
 
         <!-- 완료 토글 (즉시 저장) -->

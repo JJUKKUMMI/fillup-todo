@@ -129,7 +129,7 @@
                         android:maxLines="1"
                         android:textColor="@color/text_muted"
                         android:textSize="12sp"
-                        tools:text="네트워크 보안 이론 › 사용자 인증" />
+                        tools:text="모바일 프로그래밍 시험 › 액티비티와 인텐트" />
                 </LinearLayout>
 
                 <TextView
@@ -140,7 +140,7 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.FillUp.Title"
-                    tools:text="인증 프로토콜 정리" />
+                    tools:text="인텐트 예제 실습" />
             </LinearLayout>
 
             <ImageView

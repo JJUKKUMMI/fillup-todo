@@ -36,7 +36,7 @@
             android:textColor="@color/text_primary"
             android:textSize="14sp"
             android:textStyle="bold"
-            tools:text="네트워크 보안 이론" />
+            tools:text="모바일 프로그래밍 시험" />
 
         <TextView
             android:id="@+id/meta"
