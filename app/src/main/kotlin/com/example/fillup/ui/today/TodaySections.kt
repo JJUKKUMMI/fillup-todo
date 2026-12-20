@@ -19,7 +19,7 @@ data class WeekDay(
 /**
  * 오늘 탭의 구역 나누기 (UI 와 분리된 순수 함수 → 단위 테스트 가능)
  *
- * 선택한 날이 오늘이면: 기한 초과 / 오늘 마감 / 오늘 완료
+ * 선택한 날이 오늘이면: 오늘 마감 / 기한 초과 / 오늘 완료
  * 다른 날이면:          그날 마감 / 그날 완료
  * 비어 있는 구역은 빼고 돌려준다.
  */
@@ -36,8 +36,9 @@ object TodaySections {
 
         val sections = if (selected == today) {
             listOf(
-                TodaySection(SectionKind.OVERDUE, open.filter { (it.todo.dueDate ?: Long.MAX_VALUE) < today }),
+                // 오늘 할 일이 먼저, 밀린 일은 그 아래
                 TodaySection(SectionKind.DUE_TODAY, open.filter(::dueOnSelected)),
+                TodaySection(SectionKind.OVERDUE, open.filter { (it.todo.dueDate ?: Long.MAX_VALUE) < today }),
                 TodaySection(SectionKind.DONE, done),
             )
         } else {

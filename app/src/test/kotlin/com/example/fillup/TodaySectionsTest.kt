@@ -37,7 +37,7 @@ class TodaySectionsTest {
 
         val sections = TodaySections.build(today, today, listOf(overdue, dueToday, doneToday, future, doneYesterday))
 
-        assertEquals(listOf(SectionKind.OVERDUE, SectionKind.DUE_TODAY, SectionKind.DONE), sections.map { it.kind })
+        assertEquals(listOf(SectionKind.DUE_TODAY, SectionKind.OVERDUE, SectionKind.DONE), sections.map { it.kind })
         assertEquals(listOf(overdue.todo.id), ids(sections, SectionKind.OVERDUE))
         assertEquals(listOf(dueToday.todo.id), ids(sections, SectionKind.DUE_TODAY))
         assertEquals(listOf(doneToday.todo.id), ids(sections, SectionKind.DONE))
