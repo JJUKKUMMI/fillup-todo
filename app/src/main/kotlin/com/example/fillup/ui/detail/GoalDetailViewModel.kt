@@ -44,14 +44,17 @@ class GoalDetailViewModel(
     /** 할 일 입력 줄이 열려 있는 챕터 (한 번에 하나) */
     private val editingChapterId = MutableStateFlow<Long?>(null)
 
+    /** 입력 줄에서 고른 마감일. 입력 줄을 닫거나 다른 챕터로 옮기면 지운다 */
+    private val newTodoDue = MutableStateFlow<Long?>(null)
+
     val uiState: StateFlow<GoalDetailUiState> = combine(
-        repository.observeGoal(goalId), editingChapterId,
-    ) { goal, editing ->
-        if (goal == null) GoalDetailUiState.Deleted else GoalDetailUiState.Content(goal.goal, buildItems(goal, editing))
+        repository.observeGoal(goalId), editingChapterId, newTodoDue,
+    ) { goal, editing, due ->
+        if (goal == null) GoalDetailUiState.Deleted else GoalDetailUiState.Content(goal.goal, buildItems(goal, editing, due))
     }.flowOn(Dispatchers.Default) // 목록·통계 계산은 메인 스레드 밖에서
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GoalDetailUiState.Loading)
 
-    private fun buildItems(data: GoalWithChapters, editing: Long?): List<GoalDetailItem> {
+    private fun buildItems(data: GoalWithChapters, editing: Long?, due: Long?): List<GoalDetailItem> {
         val color = data.goal.color
         val progress = ProgressCalculator.calculate(data)
         val chapters = data.sortedChapters
@@ -75,7 +78,8 @@ class GoalDetailViewModel(
             } else {
                 todos.forEach { items += GoalDetailItem.TodoRow(it, color) }
             }
-            items += GoalDetailItem.AddTodo(cwt.chapter.id, editing == cwt.chapter.id)
+            val isEditing = editing == cwt.chapter.id
+            items += GoalDetailItem.AddTodo(cwt.chapter.id, isEditing, due.takeIf { isEditing })
         }
         items += GoalDetailItem.AddChapter(showHint = chapters.isEmpty())
         return items
@@ -83,16 +87,25 @@ class GoalDetailViewModel(
 
     // ── 할 일 ─────────────────────────────────────────────
     fun startAddingTodo(chapterId: Long) {
+        if (editingChapterId.value != chapterId) newTodoDue.value = null
         editingChapterId.value = chapterId
     }
 
     fun stopAddingTodo() {
         editingChapterId.value = null
+        newTodoDue.value = null
+    }
+
+    val newTodoDueDate: Long? get() = newTodoDue.value
+
+    fun setNewTodoDue(date: Long?) {
+        newTodoDue.value = date
     }
 
     fun addTodo(chapterId: Long, title: String) {
         if (title.isBlank()) return
-        viewModelScope.launch { repository.addTodo(chapterId, title) }
+        val due = newTodoDue.value
+        viewModelScope.launch { repository.addTodo(chapterId, title, due) }
     }
 
     fun setTodoCompleted(todo: Todo, completed: Boolean) {

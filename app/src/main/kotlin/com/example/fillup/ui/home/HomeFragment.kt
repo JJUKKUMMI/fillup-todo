@@ -35,7 +35,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private val headerAdapter = HomeHeaderAdapter()
     private val listAdapter = HomeAdapter(
         onGroupClick = { viewModel.onGroupHeaderClick(it) },
-        onGroupLongClick = ::showGroupMenu,
+        onGroupMenuClick = ::showGroupMenu,
         onGoalClick = ::openGoalDetail,
         onGoalMoreClick = ::showGoalMenu,
         onCellClick = ::onProgressCellClick,

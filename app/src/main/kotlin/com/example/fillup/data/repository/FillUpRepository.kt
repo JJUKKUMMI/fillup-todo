@@ -161,9 +161,12 @@ class FillUpRepository(private val db: FillUpDatabase) {
     suspend fun deleteChapter(chapter: Chapter) = chapterDao.delete(chapter)
 
     // ── 할 일 ─────────────────────────────────────────────
-    suspend fun addTodo(chapterId: Long, title: String): Long =
+    suspend fun addTodo(chapterId: Long, title: String, dueDate: Long? = null): Long =
         todoDao.insert(
-            Todo(chapterId = chapterId, title = title.trim(), sortOrder = todoDao.nextSortOrder(chapterId)),
+            Todo(
+                chapterId = chapterId, title = title.trim(), dueDate = dueDate,
+                sortOrder = todoDao.nextSortOrder(chapterId),
+            ),
         )
 
     suspend fun updateTodo(todo: Todo) = todoDao.update(todo)

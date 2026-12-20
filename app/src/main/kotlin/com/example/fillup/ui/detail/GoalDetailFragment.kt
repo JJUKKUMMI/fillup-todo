@@ -26,8 +26,10 @@ import com.example.fillup.ui.common.showConfirmDialog
 import com.example.fillup.ui.common.showTextInputDialog
 import com.example.fillup.ui.home.GoalAddBottomSheet
 import com.example.fillup.ui.todo.TodoDetailBottomSheet
+import com.example.fillup.utils.DateUtils
 import com.example.fillup.utils.ProgressCell
 import com.example.fillup.utils.hideKeyboard
+import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
@@ -61,6 +63,8 @@ class GoalDetailFragment : Fragment(R.layout.fragment_goal_detail), GoalDetailAd
         binding.recycler.adapter = adapter
         binding.recycler.itemAnimator?.changeDuration = 120
         swipeToDelete.attachToRecyclerView(binding.recycler)
+        // 화면 회전 뒤에도 열려 있던 날짜 선택기의 결과를 받도록 다시 연결
+        (childFragmentManager.findFragmentByTag(TAG_DUE_PICKER) as? MaterialDatePicker<*>)?.let(::attachDueListener)
 
         // 하단 탭이 숨겨지므로 내비게이션 바 높이만큼 직접 여백을 준다
         val basePadding = binding.recycler.paddingBottom
@@ -276,6 +280,25 @@ class GoalDetailFragment : Fragment(R.layout.fragment_goal_detail), GoalDetailAd
         viewModel.stopAddingTodo()
     }
 
+    override fun onPickNewTodoDue() {
+        if (childFragmentManager.findFragmentByTag(TAG_DUE_PICKER) != null) return
+        val initial = viewModel.newTodoDueDate ?: DateUtils.startOfToday()
+        val picker = MaterialDatePicker.Builder.datePicker()
+            .setTitleText(R.string.field_due)
+            .setSelection(DateUtils.localMidnightToUtc(initial))
+            .build()
+        attachDueListener(picker)
+        picker.show(childFragmentManager, TAG_DUE_PICKER)
+    }
+
+    private fun attachDueListener(picker: MaterialDatePicker<*>) {
+        picker.addOnPositiveButtonClickListener { selection ->
+            (selection as? Long)?.let { viewModel.setNewTodoDue(DateUtils.utcToLocalMidnight(it)) }
+        }
+    }
+
+    override fun onClearNewTodoDue() = viewModel.setNewTodoDue(null)
+
     override fun onAddChapter() {
         showTextInputDialog(
             requireContext(), R.string.chapter_add_title, R.string.action_add,
@@ -320,6 +343,7 @@ class GoalDetailFragment : Fragment(R.layout.fragment_goal_detail), GoalDetailAd
         private const val MENU_LABEL = 5
         private const val CHAPTER_LABEL_MAX = 8
         private const val UNDO_DURATION_MS = 5_000
+        private const val TAG_DUE_PICKER = "new_todo_due_picker"
 
         fun newInstance(goalId: Long, focusChapterId: Long?) = GoalDetailFragment().apply {
             arguments = Bundle().apply {
