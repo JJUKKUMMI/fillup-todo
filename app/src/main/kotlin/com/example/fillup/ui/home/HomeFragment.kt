@@ -12,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.fillup.FillUpApp
 import com.example.fillup.R
 import com.example.fillup.data.model.Goal
 import com.example.fillup.databinding.DialogGroupEditBinding
@@ -36,6 +37,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         onGroupClick = { viewModel.onGroupHeaderClick(it) },
         onGroupLongClick = ::showGroupMenu,
         onGoalClick = ::openGoalDetail,
+        onGoalMoreClick = ::showGoalMenu,
         onCellClick = ::onProgressCellClick,
     )
 
@@ -52,7 +54,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         childFragmentManager.setFragmentResultListener(
             GoalAddBottomSheet.REQUEST_KEY, viewLifecycleOwner,
         ) { _, result ->
-            showMessage(getString(R.string.goal_added, GoalAddBottomSheet.titleFrom(result)))
+            showMessage(
+                if (GoalAddBottomSheet.isEdited(result)) getString(R.string.goal_edited)
+                else getString(R.string.goal_added, GoalAddBottomSheet.titleFrom(result)),
+            )
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -78,6 +83,43 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     /** 바의 칸을 누르면 목표 상세를 열고 그 칸의 챕터로 스크롤 */
     private fun onProgressCellClick(goal: Goal, cell: ProgressCell) {
         (activity as? GoalNavigator)?.openGoalDetail(goal.id, cell.chapterId)
+    }
+
+    /** 목표 카드 오른쪽 위 ⋮: 수정 / 보관 / 삭제 (상세 화면 메뉴와 같음) */
+    private fun showGoalMenu(goal: Goal, anchor: View) {
+        PopupMenu(requireContext(), anchor, Gravity.END).apply {
+            menu.add(0, MENU_GOAL_EDIT, 0, R.string.goal_edit_title)
+            menu.add(0, MENU_GOAL_ARCHIVE, 1, R.string.archive_action)
+            menu.add(0, MENU_GOAL_DELETE, 2, R.string.action_delete)
+            setOnMenuItemClickListener { item ->
+                when (item.itemId) {
+                    MENU_GOAL_EDIT -> {
+                        if (childFragmentManager.findFragmentByTag(GoalAddBottomSheet.TAG) == null) {
+                            GoalAddBottomSheet.edit(goal.id).show(childFragmentManager, GoalAddBottomSheet.TAG)
+                        }
+                    }
+                    MENU_GOAL_ARCHIVE -> {
+                        val app = requireActivity().application as FillUpApp
+                        viewModel.archiveGoal(goal.id)
+                        Snackbar.make(binding.root, getString(R.string.archive_done, goal.title), Snackbar.LENGTH_LONG)
+                            .setAnchorView(binding.fab)
+                            .setAction(R.string.action_undo) {
+                                app.appScope.launch { app.repository.unarchiveGoal(goal.id) }
+                            }
+                            .show()
+                    }
+                    MENU_GOAL_DELETE -> showConfirmDialog(
+                        requireContext(),
+                        getString(R.string.goal_delete_title),
+                        getString(R.string.goal_delete_message, goal.title),
+                    ) {
+                        viewModel.deleteGoal(goal)
+                        showMessage(getString(R.string.goal_deleted))
+                    }
+                }
+                true
+            }
+        }.show()
     }
 
     /** 그룹 머리를 길게 누르면: 수정 / 삭제 */
@@ -146,5 +188,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private companion object {
         const val MENU_EDIT = 1
         const val MENU_DELETE = 2
+        const val MENU_GOAL_EDIT = 11
+        const val MENU_GOAL_ARCHIVE = 12
+        const val MENU_GOAL_DELETE = 13
     }
 }

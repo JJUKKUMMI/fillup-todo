@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.fillup.FillUpApp
+import com.example.fillup.data.model.Goal
 import com.example.fillup.data.model.GoalGroup
 import com.example.fillup.data.model.GoalWithChapters
 import com.example.fillup.data.repository.FillUpRepository
@@ -56,6 +57,14 @@ class HomeViewModel(private val repository: FillUpRepository) : ViewModel() {
             val group = repository.getGroups().firstOrNull { it.id == groupId } ?: return@launch
             repository.deleteGroup(group)
         }
+    }
+
+    fun archiveGoal(goalId: Long) {
+        viewModelScope.launch { repository.archiveGoal(goalId) }
+    }
+
+    fun deleteGoal(goal: Goal) {
+        viewModelScope.launch { repository.deleteGoal(goal) }
     }
 
     private fun buildItems(groups: List<GoalGroup>, goals: List<GoalWithChapters>): List<HomeItem> {

@@ -21,6 +21,7 @@ class HomeAdapter(
     private val onGroupClick: (HomeItem.GroupHeader) -> Unit,
     private val onGroupLongClick: (HomeItem.GroupHeader, android.view.View) -> Unit,
     private val onGoalClick: (Goal) -> Unit,
+    private val onGoalMoreClick: (Goal, android.view.View) -> Unit,
     private val onCellClick: (Goal, ProgressCell) -> Unit,
 ) : ListAdapter<HomeItem, RecyclerView.ViewHolder>(Diff) {
 
@@ -97,6 +98,7 @@ class HomeAdapter(
             }
 
             b.card.setOnClickListener { onGoalClick(goal) }
+            b.btnMore.setOnClickListener { onGoalMoreClick(goal, it) }
         }
     }
 
