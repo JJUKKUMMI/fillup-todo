@@ -196,6 +196,10 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
                     text = item.name
                     textSize = 11f
                     setTextColor(item.color)
+                    // 이름이 길면 한 줄 안에서 말줄임
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    maxWidth = 150.dp.toInt()
                     compoundDrawablePadding = 4.dp.toInt()
                     // WithIntrinsicBounds 는 크기 없는 도형(bg_dot)을 0 크기로 만들어 버리므로 직접 지정한 bounds 사용
                     setCompoundDrawablesRelative(
@@ -206,8 +210,7 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
                         null, null, null,
                     )
                 },
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                    .apply { marginEnd = 14.dp.toInt() },
+                ViewGroup.MarginLayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT),
             )
         }
 

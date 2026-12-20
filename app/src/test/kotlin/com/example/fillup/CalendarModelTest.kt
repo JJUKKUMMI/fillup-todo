@@ -77,7 +77,7 @@ class CalendarModelTest {
         val d = day(2026, Calendar.NOVEMBER, 20)
         val events = listOf(event(d, type = EventType.EXAM), event(d, goalColor = 7), event(d, done = true, goalColor = 8))
         val cell = CalendarModel.cells(nov, today, today, emptyList(), events).single { it.dayOfMonth == 20 }
-        assertEquals(listOf(GoalColors.palette[3], 7), cell.dotColors)
+        assertEquals(listOf(GoalColors.ROSE, 7), cell.dotColors)
     }
 
     @Test fun `선택한 날 목록은 남은 것 먼저, 일정이 할 일보다 앞`() {

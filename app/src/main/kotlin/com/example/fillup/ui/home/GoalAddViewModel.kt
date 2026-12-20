@@ -122,7 +122,7 @@ class GoalAddViewModel(
             }
             GroupOption.None, null -> GroupChoice.None
         }
-        val goalColor = state.color ?: GoalColors.palette.first()
+        val goalColor = state.color ?: GoalColors.DEFAULT
         withContext(NonCancellable) {
             val goal = state.editing
             if (goal != null) {

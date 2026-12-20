@@ -25,16 +25,16 @@ internal object SampleData {
 
     suspend fun populate(db: FillUpDatabase) = db.withTransaction {
         val semester = db.groupDao().insert(
-            GoalGroup(name = "2026년 2학기", color = GoalColors.palette[0], sortOrder = 0),
+            GoalGroup(name = "2026년 2학기", color = GoalColors.INDIGO, sortOrder = 0),
         )
         val personal = db.groupDao().insert(
-            GoalGroup(name = "개인", color = GoalColors.palette[7], sortOrder = 1),
+            GoalGroup(name = "개인", color = GoalColors.TEAL, sortOrder = 1),
         )
 
         // ── 모바일 프로그래밍 시험 (12/17) : 12/14~16 사흘 동안 하루 두 챕터씩 ──
         val exam = db.goalDao().insert(
             Goal(
-                groupId = semester, title = "모바일 프로그래밍 시험", color = GoalColors.palette[0],
+                groupId = semester, title = "모바일 프로그래밍 시험", color = GoalColors.INDIGO,
                 label = "STUDY", dueDate = dec(17), sortOrder = 0,
             ),
         )
@@ -64,7 +64,7 @@ internal object SampleData {
         // ── 소프트웨어 공학 팀프로젝트 (12/4 제출) ─────────────────────
         val project = db.goalDao().insert(
             Goal(
-                groupId = semester, title = "소프트웨어 공학 팀프로젝트", color = GoalColors.palette[4],
+                groupId = semester, title = "소프트웨어 공학 팀프로젝트", color = GoalColors.ORANGE,
                 label = "PROJECT", dueDate = dec(4), sortOrder = 1,
             ),
         )
@@ -92,7 +92,7 @@ internal object SampleData {
         // ── 대만 견학 준비 (12/8 짐 싸기) : 할 일 없는 챕터도 한 칸으로 보임 ──
         val trip = db.goalDao().insert(
             Goal(
-                groupId = personal, title = "대만 견학 준비", color = GoalColors.palette[7],
+                groupId = personal, title = "대만 견학 준비", color = GoalColors.TEAL,
                 label = "TRIP", dueDate = dec(8), sortOrder = 0,
             ),
         )
