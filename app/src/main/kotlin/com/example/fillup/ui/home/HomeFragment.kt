@@ -5,6 +5,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.PopupMenu
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -15,6 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.fillup.FillUpApp
 import com.example.fillup.R
 import com.example.fillup.data.model.Goal
+import com.example.fillup.databinding.DialogGroupDeleteBinding
 import com.example.fillup.databinding.DialogGroupEditBinding
 import com.example.fillup.databinding.FragmentHomeBinding
 import com.example.fillup.ui.common.ColorPaletteView
@@ -35,7 +37,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private val headerAdapter = HomeHeaderAdapter()
     private val listAdapter = HomeAdapter(
         onGroupClick = { viewModel.onGroupHeaderClick(it) },
-        onGroupLongClick = ::showGroupMenu,
+        onGroupMenuClick = ::showGroupMenu,
         onGoalClick = ::openGoalDetail,
         onGoalMoreClick = ::showGoalMenu,
         onCellClick = ::onProgressCellClick,
@@ -132,18 +134,43 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
                     MENU_EDIT -> showGroupEditDialog(header)
-                    MENU_DELETE -> showConfirmDialog(
-                        requireContext(),
-                        getString(R.string.group_delete_title),
-                        getString(R.string.group_delete_message, header.name),
-                    ) {
-                        viewModel.deleteGroup(groupId)
-                        showMessage(getString(R.string.group_deleted, header.name))
-                    }
+                    MENU_DELETE -> showGroupDeleteDialog(header)
                 }
                 true
             }
         }.show()
+    }
+
+    /** 그룹 삭제 확인. 안에 목표가 있으면 '목표도 함께 삭제' 체크를 보여 준다 */
+    private fun showGroupDeleteDialog(header: HomeItem.GroupHeader) {
+        val groupId = header.groupId ?: return
+        val count = header.goalCount
+        val b = DialogGroupDeleteBinding.inflate(layoutInflater)
+        fun updateMessage(withGoals: Boolean) {
+            b.message.text = if (withGoals) {
+                getString(R.string.group_delete_with_goals_message, header.name, count)
+            } else {
+                getString(R.string.group_delete_message, header.name)
+            }
+        }
+        b.checkWithGoals.isVisible = count > 0
+        b.checkWithGoals.text = getString(R.string.group_delete_with_goals, count)
+        b.checkWithGoals.setOnCheckedChangeListener { _, checked -> updateMessage(checked) }
+        updateMessage(false)
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.group_delete_title)
+            .setView(b.root)
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton(R.string.action_delete) { _, _ ->
+                val withGoals = b.checkWithGoals.isChecked && count > 0
+                viewModel.deleteGroup(groupId, withGoals)
+                showMessage(
+                    if (withGoals) getString(R.string.group_deleted_with_goals, header.name, count)
+                    else getString(R.string.group_deleted, header.name),
+                )
+            }
+            .show()
     }
 
     private fun showGroupEditDialog(header: HomeItem.GroupHeader) {

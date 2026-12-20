@@ -93,7 +93,11 @@ class FillUpRepository(private val db: FillUpDatabase) {
     suspend fun setGroupExpanded(groupId: Long, expanded: Boolean) =
         groupDao.setExpanded(groupId, expanded)
 
-    suspend fun deleteGroup(group: GoalGroup) = groupDao.delete(group)
+    /** withGoals 면 그룹 안의 (보관 안 한) 목표도 함께 지운다. 보관함의 목표는 '그룹 없음'으로 남는다 */
+    suspend fun deleteGroup(group: GoalGroup, withGoals: Boolean = false) = db.withTransaction {
+        if (withGoals) goalDao.deleteActiveInGroup(group.id)
+        groupDao.delete(group)
+    }
 
     // ── 목표 ──────────────────────────────────────────────
     /** 목표 생성 + (선택) 첫 챕터를 한 트랜잭션으로 추가 */
@@ -161,9 +165,12 @@ class FillUpRepository(private val db: FillUpDatabase) {
     suspend fun deleteChapter(chapter: Chapter) = chapterDao.delete(chapter)
 
     // ── 할 일 ─────────────────────────────────────────────
-    suspend fun addTodo(chapterId: Long, title: String): Long =
+    suspend fun addTodo(chapterId: Long, title: String, dueDate: Long? = null): Long =
         todoDao.insert(
-            Todo(chapterId = chapterId, title = title.trim(), sortOrder = todoDao.nextSortOrder(chapterId)),
+            Todo(
+                chapterId = chapterId, title = title.trim(), dueDate = dueDate,
+                sortOrder = todoDao.nextSortOrder(chapterId),
+            ),
         )
 
     suspend fun updateTodo(todo: Todo) = todoDao.update(todo)

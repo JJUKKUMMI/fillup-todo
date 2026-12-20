@@ -41,6 +41,8 @@ class GoalDetailAdapter(private val callbacks: Callbacks) :
         fun onStartAddTodo(chapterId: Long)
         fun onSubmitTodo(chapterId: Long, title: String)
         fun onCloseAddTodo()
+        fun onPickNewTodoDue()
+        fun onClearNewTodoDue()
         fun onAddChapter()
     }
 
@@ -209,6 +211,8 @@ class GoalDetailAdapter(private val callbacks: Callbacks) :
         init {
             b.btnAdd.setOnClickListener { callbacks.onStartAddTodo(chapterId) }
             b.btnClose.setOnClickListener { callbacks.onCloseAddTodo() }
+            b.btnDue.setOnClickListener { callbacks.onPickNewTodoDue() }
+            b.dueChip.setOnClickListener { callbacks.onClearNewTodoDue() }
             // 하드웨어 Enter 는 이 콜백을 두 번 부를 수 있으므로, 빈 값일 때는 아무것도 하지 않는다
             // (입력 줄 닫기는 X 버튼으로만). 입력 줄은 그대로 두고 다음 할 일을 이어서 입력한다.
             b.input.setOnEditorActionListener { _, actionId, _ ->
@@ -227,12 +231,26 @@ class GoalDetailAdapter(private val callbacks: Callbacks) :
             chapterId = item.chapterId
             b.btnAdd.isVisible = !item.editing
             b.editor.isVisible = item.editing
+            bindDue(item.due)
             if (item.editing && !wasEditing) {
                 b.input.text = null
                 b.input.showKeyboard()
             } else if (!item.editing && b.input.hasFocus()) {
                 b.input.hideKeyboard()
                 b.input.clearFocus()
+            }
+        }
+
+        private fun bindDue(due: Long?) {
+            val ctx = b.root.context
+            b.dueChip.isVisible = due != null
+            b.btnDue.imageTintList = ColorStateList.valueOf(
+                ContextCompat.getColor(ctx, if (due != null) R.color.primary else R.color.text_muted),
+            )
+            if (due != null) {
+                val date = DateUtils.monthDayWeek(due)
+                b.dueChip.text = ctx.getString(R.string.detail_add_todo_due_chip, date)
+                b.dueChip.contentDescription = ctx.getString(R.string.detail_add_todo_due_clear, date)
             }
         }
     }
@@ -258,6 +276,10 @@ class GoalDetailAdapter(private val callbacks: Callbacks) :
     private object Diff : DiffUtil.ItemCallback<GoalDetailItem>() {
         override fun areItemsTheSame(oldItem: GoalDetailItem, newItem: GoalDetailItem) = oldItem.key == newItem.key
         override fun areContentsTheSame(oldItem: GoalDetailItem, newItem: GoalDetailItem) = oldItem == newItem
+
+        // 입력 줄은 마감일만 바뀌어도 같은 ViewHolder 를 다시 쓰게 해서 입력 중인 글자·포커스를 지킨다
+        override fun getChangePayload(oldItem: GoalDetailItem, newItem: GoalDetailItem): Any? =
+            if (oldItem is GoalDetailItem.AddTodo && newItem is GoalDetailItem.AddTodo) Unit else null
     }
 
     private companion object {

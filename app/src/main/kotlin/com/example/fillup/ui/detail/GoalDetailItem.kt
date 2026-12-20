@@ -59,6 +59,8 @@ sealed interface GoalDetailItem {
     data class AddTodo(
         val chapterId: Long,
         val editing: Boolean,
+        /** 입력 줄에서 고른 새 할 일 마감일 (없으면 null) */
+        val due: Long? = null,
     ) : GoalDetailItem {
         override val key = "add_${chapterId}"
     }

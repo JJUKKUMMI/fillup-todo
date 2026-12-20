@@ -49,6 +49,17 @@
             android:importantForAccessibility="no"
             android:src="@drawable/ic_expand_more"
             app:tint="@color/text_sub" />
+
+        <!-- 그룹 수정·삭제 메뉴 ('그룹 없음' 헤더에서는 숨김) -->
+        <ImageButton
+            android:id="@+id/btn_more"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="-8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_more_vert"
+            app:tint="@color/text_sub" />
     </LinearLayout>
 
     <View

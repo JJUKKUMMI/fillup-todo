@@ -54,11 +54,11 @@ class HomeViewModel(private val repository: FillUpRepository) : ViewModel() {
         }
     }
 
-    /** 그룹만 지우고 안의 목표는 '그룹 없음' 으로 남긴다 (SET_NULL) */
-    fun deleteGroup(groupId: Long) {
+    /** withGoals 가 false 면 그룹만 지우고 안의 목표는 '그룹 없음' 으로 남긴다 (SET_NULL) */
+    fun deleteGroup(groupId: Long, withGoals: Boolean) {
         viewModelScope.launch {
             val group = repository.getGroups().firstOrNull { it.id == groupId } ?: return@launch
-            repository.deleteGroup(group)
+            repository.deleteGroup(group, withGoals)
         }
     }
 
@@ -84,6 +84,7 @@ class HomeViewModel(private val repository: FillUpRepository) : ViewModel() {
                 color = group.color,
                 percent = toPercent(ProgressCalculator.average(groupCards.map { it.progress })),
                 expanded = group.isExpanded,
+                goalCount = groupCards.size,
             )
             if (group.isExpanded) items += groupCards
         }

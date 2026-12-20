@@ -2,6 +2,7 @@
 <!-- 챕터 카드 아랫부분: '+ 할 일 추가' 버튼 또는 입력 줄 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_card_bottom"
@@ -25,36 +26,72 @@
         android:id="@+id/editor"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
+        android:orientation="vertical"
         android:visibility="gone">
 
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.FillUp.TextField"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/input"
-                android:layout_width="match_parent"
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.FillUp.TextField"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:hint="@string/detail_add_todo_hint"
-                android:imeOptions="actionDone"
-                android:inputType="textCapSentences"
-                android:maxLength="60"
-                android:maxLines="1"
-                android:textSize="14sp" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_weight="1">
 
-        <ImageButton
-            android:id="@+id/btn_close"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="4dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/action_close_input"
-            android:src="@drawable/ic_close"
-            app:tint="@color/text_muted" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/detail_add_todo_hint"
+                    android:imeOptions="actionDone"
+                    android:inputType="textCapSentences"
+                    android:maxLength="60"
+                    android:maxLines="1"
+                    android:textSize="14sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- 새 할 일의 마감일 (고르면 이어서 추가하는 할 일에도 같이 붙는다) -->
+            <ImageButton
+                android:id="@+id/btn_due"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/detail_add_todo_due"
+                android:src="@drawable/ic_calendar"
+                app:tint="@color/text_muted" />
+
+            <ImageButton
+                android:id="@+id/btn_close"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/action_close_input"
+                android:src="@drawable/ic_close"
+                app:tint="@color/text_muted" />
+        </LinearLayout>
+
+        <!-- 마감일을 골랐을 때만 보임. 누르면 마감일을 지운다 -->
+        <TextView
+            android:id="@+id/due_chip"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_add_row"
+            android:drawablePadding="4dp"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="12dp"
+            android:textColor="@color/primary"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:drawableEndCompat="@drawable/ic_close"
+            app:drawableTint="@color/primary"
+            tools:text="12월 25일 (금) 마감"
+            tools:visibility="visible" />
     </LinearLayout>
 </FrameLayout>

@@ -19,7 +19,7 @@ import com.example.fillup.utils.ProgressCell
 
 class HomeAdapter(
     private val onGroupClick: (HomeItem.GroupHeader) -> Unit,
-    private val onGroupLongClick: (HomeItem.GroupHeader, android.view.View) -> Unit,
+    private val onGroupMenuClick: (HomeItem.GroupHeader, android.view.View) -> Unit,
     private val onGoalClick: (Goal) -> Unit,
     private val onGoalMoreClick: (Goal, android.view.View) -> Unit,
     private val onCellClick: (Goal, ProgressCell) -> Unit,
@@ -64,8 +64,11 @@ class HomeAdapter(
             b.row.isClickable = collapsible
             b.row.contentDescription = if (collapsible) ctx.getString(R.string.toggle_group) else null
             b.row.setOnClickListener(if (collapsible) ({ onGroupClick(item) }) else null)
-            // 길게 누르면 그룹 수정·삭제 ('그룹 없음' 은 제외)
-            b.row.setOnLongClickListener(if (collapsible) ({ v -> onGroupLongClick(item, v); true }) else null)
+            // ⋮ 버튼(또는 길게 누르기)으로 그룹 수정·삭제 ('그룹 없음' 은 제외)
+            b.btnMore.isVisible = collapsible
+            b.btnMore.contentDescription = ctx.getString(R.string.group_more_description, item.name)
+            b.btnMore.setOnClickListener { v -> onGroupMenuClick(item, v) }
+            b.row.setOnLongClickListener(if (collapsible) ({ v -> onGroupMenuClick(item, v); true }) else null)
         }
     }
 
