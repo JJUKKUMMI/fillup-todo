@@ -18,7 +18,7 @@ data class DayActivity(
 
 /** 잔디 요약 */
 data class ActivitySummary(
-    /** 첫 칸(월요일) ~ 오늘, 하루씩 */
+    /** 첫 칸(일요일) ~ 오늘, 하루씩 */
     val days: List<DayActivity> = emptyList(),
     val currentStreak: Int = 0,
     val longestStreak: Int = 0,
@@ -34,7 +34,7 @@ object ActivityModel {
     const val MIN_FOCUS_MS = 60_000L
     const val MAX_LEVEL = 4
 
-    /** 잔디 첫 칸: 26주 전 월요일 */
+    /** 잔디 첫 칸: 26주 전 일요일 */
     fun rangeStart(today: Long): Long = DateUtils.addDays(DateUtils.startOfWeek(today), -7 * (WEEKS - 1))
 
     /** start ~ today 하루씩 완료 수·집중 시간을 모은다 (집중은 시작한 날 기준) */

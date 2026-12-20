@@ -14,7 +14,6 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.fillup.R
 import com.example.fillup.data.model.Chapter
-import com.example.fillup.data.model.Priority
 import com.example.fillup.data.model.Todo
 import com.example.fillup.databinding.ItemAddChapterBinding
 import com.example.fillup.databinding.ItemAddTodoBinding
@@ -171,10 +170,6 @@ class GoalDetailAdapter(private val callbacks: Callbacks) :
             b.check.setOnClickListener { callbacks.onTodoCheck(todo) }
 
             b.title.text = todo.title
-            val highPriority = todo.priority == Priority.HIGH && !todo.isCompleted
-            b.priorityDot.isVisible = highPriority
-            b.priorityDot.contentDescription =
-                if (highPriority) ctx.getString(R.string.priority_high_description) else null
             b.title.paintFlags = if (todo.isCompleted) {
                 b.title.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
             } else {

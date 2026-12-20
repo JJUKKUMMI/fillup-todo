@@ -47,6 +47,7 @@ class FillUpRepository(private val db: FillUpDatabase) {
 
     // ── 집중 ──────────────────────────────────────────────
     fun observeOpenTodos(): Flow<List<TodoWithContext>> = todoDao.observeOpenWithContext()
+    fun observeAllTodos(): Flow<List<TodoWithContext>> = todoDao.observeAllWithContext()
     fun observeTodoWithContext(todoId: Long): Flow<TodoWithContext?> = todoDao.observeWithContext(todoId)
     fun observeFocusSessions(from: Long, to: Long): Flow<List<FocusSession>> = focusDao.observeBetween(from, to)
     fun observeFocusSession(id: Long): Flow<FocusSession?> = focusDao.observe(id)
@@ -177,7 +178,6 @@ class FillUpRepository(private val db: FillUpDatabase) {
         todoDao.insert(todo)
     }
 
-    suspend fun renameGoal(goal: Goal, title: String) = goalDao.update(goal.copy(title = title.trim()))
 
     /**
      * 목표 수정 화면에서 사용: 이름·색·그룹·라벨·마감일을 한 번에 바꾼다.

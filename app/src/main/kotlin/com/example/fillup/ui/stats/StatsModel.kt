@@ -20,7 +20,7 @@ data class GoalStat(val goal: Goal, val progress: GoalProgress)
 /** 통계 화면 계산 (안드로이드 의존 없는 순수 로직) */
 object StatsModel {
 
-    /** weekStart(월요일 0시) 기준 요일 칸 0..6, 범위 밖이면 -1 */
+    /** weekStart(일요일 0시) 기준 요일 칸 0..6, 범위 밖이면 -1 */
     fun dayIndex(weekStart: Long, time: Long): Int {
         val i = DateUtils.daysBetween(weekStart, DateUtils.startOfToday(time))
         return if (i in 0..6) i else -1

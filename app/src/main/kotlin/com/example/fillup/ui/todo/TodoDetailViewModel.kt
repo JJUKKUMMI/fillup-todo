@@ -8,7 +8,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.fillup.FillUpApp
-import com.example.fillup.data.model.Priority
 import com.example.fillup.data.model.Todo
 import com.example.fillup.data.repository.FillUpRepository
 import kotlinx.coroutines.NonCancellable
@@ -26,15 +25,14 @@ data class TodoDetailUiState(
     /** DB 의 현재 할 일. null 이면 삭제됨 */
     val todo: Todo? = null,
     val isLoaded: Boolean = false,
-    /** 편집 중인 마감일 / 우선순위 (저장 전) */
+    /** 편집 중인 마감일 (저장 전) */
     val dueDate: Long? = null,
-    val priority: Priority = Priority.MEDIUM,
 )
 
 /**
  * 할 일 상세.
  * - 완료 토글은 목록 체크와 같은 동작이라 즉시 저장한다.
- * - 제목·메모·마감일·우선순위는 '저장'을 눌러야 반영된다.
+ * - 제목·메모·마감일은 '저장'을 눌러야 반영된다.
  */
 class TodoDetailViewModel(
     private val repository: FillUpRepository,
@@ -48,13 +46,12 @@ class TodoDetailViewModel(
     val initial: StateFlow<Todo?> = _initial.asStateFlow()
 
     private val dueDate = MutableStateFlow<Long?>(null)
-    private val priority = MutableStateFlow(Priority.MEDIUM)
     private val loaded = MutableStateFlow(false)
 
     val uiState: StateFlow<TodoDetailUiState> = combine(
-        repository.observeTodo(todoId), dueDate, priority, loaded,
-    ) { todo, due, prio, isLoaded ->
-        TodoDetailUiState(todo, isLoaded, due, prio)
+        repository.observeTodo(todoId), dueDate, loaded,
+    ) { todo, due, isLoaded ->
+        TodoDetailUiState(todo, isLoaded, due)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodoDetailUiState())
 
     init {
@@ -62,7 +59,6 @@ class TodoDetailViewModel(
             val todo = repository.observeTodo(todoId).first()
             if (todo != null) {
                 dueDate.value = todo.dueDate
-                priority.value = todo.priority
                 _initial.value = todo
             }
             loaded.value = true
@@ -78,10 +74,6 @@ class TodoDetailViewModel(
         dueDate.value = value
     }
 
-    fun setPriority(value: Priority) {
-        priority.value = value
-    }
-
     /** @return false 면 제목이 비어 저장하지 않음 */
     suspend fun save(title: String, memo: String): Boolean {
         if (title.isBlank()) return false
@@ -93,7 +85,6 @@ class TodoDetailViewModel(
                     title = title.trim(),
                     memo = memo.trim(),
                     dueDate = dueDate.value,
-                    priority = priority.value,
                 ),
             )
         }

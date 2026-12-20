@@ -14,6 +14,7 @@ import androidx.fragment.app.commit
 import com.example.fillup.databinding.ActivityMainBinding
 import com.example.fillup.ui.calendar.CalendarFragment
 import com.example.fillup.ui.archive.ArchiveFragment
+import com.example.fillup.ui.search.SearchFragment
 import com.example.fillup.ui.common.AppMessenger
 import com.example.fillup.ui.common.GoalNavigator
 import com.example.fillup.ui.detail.GoalDetailFragment
@@ -102,6 +103,11 @@ class MainActivity : AppCompatActivity(), GoalNavigator, AppMessenger {
     override fun openArchive() {
         if (supportFragmentManager.findFragmentByTag(ArchiveFragment.TAG) != null) return
         pushScreen(ArchiveFragment(), ArchiveFragment.TAG)
+    }
+
+    override fun openSearch() {
+        if (supportFragmentManager.findFragmentByTag(SearchFragment.TAG) != null) return
+        pushScreen(SearchFragment(), SearchFragment.TAG)
     }
 
     /** 지금 보이는 화면(탭 또는 보관함)을 숨기고 새 화면을 위에 쌓는다. 뒤로 가면 원래대로 돌아온다. */

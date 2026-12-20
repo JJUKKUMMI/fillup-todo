@@ -58,7 +58,7 @@ class ActivityGrassView @JvmOverloads constructor(
     }
     private val rect = RectF()
     private val cal = Calendar.getInstance()
-    private var weekdayLabels = "월화수목금토일"
+    private var weekdayLabels = "일월화수목금토"
 
     /** 전체 주 수 / 화면에 보이는 첫 주 */
     private val totalWeeks get() = (days.size + 6) / 7
@@ -102,9 +102,9 @@ class ActivityGrassView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         if (days.isEmpty()) return
 
-        // 요일 (월·수·금)
+        // 요일 (월·수·금 = 일요일 시작 기준 1·3·5번째 줄)
         textPaint.textAlign = Paint.Align.LEFT
-        for (row in listOf(0, 2, 4)) {
+        for (row in listOf(1, 3, 5)) {
             val label = weekdayLabels.getOrNull(row)?.toString() ?: continue
             canvas.drawText(label, paddingLeft.toFloat(), cellTop(row) + cell - 3.dp, textPaint)
         }

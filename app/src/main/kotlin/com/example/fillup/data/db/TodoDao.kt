@@ -58,6 +58,18 @@ interface TodoDao {
     )
     fun observeOpenWithContext(): Flow<List<TodoWithContext>>
 
+    /** 검색: 보관 목표까지 포함한 모든 할 일 (목표·챕터 순) */
+    @Query(
+        """
+        SELECT t.*, c.title AS chapter_title, g.id AS goal_id, g.title AS goal_title, g.color AS goal_color
+        FROM todos t
+        JOIN chapters c ON t.chapter_id = c.id
+        JOIN goals g ON c.goal_id = g.id
+        ORDER BY g.is_archived, g.sort_order, g.id, c.sort_order, t.sort_order, t.id
+        """,
+    )
+    fun observeAllWithContext(): Flow<List<TodoWithContext>>
+
     @Query(
         """
         SELECT t.*, c.title AS chapter_title, g.id AS goal_id, g.title AS goal_title, g.color AS goal_color

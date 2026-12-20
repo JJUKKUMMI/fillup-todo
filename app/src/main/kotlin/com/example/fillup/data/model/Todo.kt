@@ -28,6 +28,9 @@ data class Todo(
     /** 완료 시각. 주간 카드 / 통계 / 잔디(Phase 3)에서 사용 */
     @ColumnInfo(name = "completed_at") val completedAt: Long? = null,
     @ColumnInfo(name = "due_date") val dueDate: Long? = null,
+    /**
+     * 우선순위. 화면에서는 기능을 뺐지만(단순화), DB 마이그레이션 없이 나중에 다시 쓸 수 있도록 칸은 남겨 둔다.
+     */
     val priority: Priority = Priority.MEDIUM,
     @ColumnInfo(name = "sort_order") val sortOrder: Int = 0,
     @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),

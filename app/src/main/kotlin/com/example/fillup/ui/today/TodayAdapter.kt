@@ -10,7 +10,6 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.fillup.R
-import com.example.fillup.data.model.Priority
 import com.example.fillup.data.model.TodoWithContext
 import com.example.fillup.databinding.ItemTodayEmptyBinding
 import com.example.fillup.databinding.ItemTodaySectionBinding
@@ -21,7 +20,7 @@ import com.example.fillup.utils.GoalColors
 sealed interface TodayItem {
     val key: String
 
-    data class Section(val kind: SectionKind, val count: Int, val date: Long) : TodayItem {
+    data class Section(val kind: SectionKind, val count: Int, val date: Long, val collapsed: Boolean = false) : TodayItem {
         override val key = "section_$kind"
     }
 
@@ -37,8 +36,9 @@ sealed interface TodayItem {
         fun from(state: TodayUiState): List<TodayItem> {
             if (state.sections.isEmpty()) return listOf(Empty(state.selected == state.today))
             return state.sections.flatMap { section ->
-                listOf(Section(section.kind, section.todos.size, state.selected)) +
-                    section.todos.map { Todo(it, section.kind, state.today) }
+                val folded = section.kind in state.collapsed
+                listOf(Section(section.kind, section.todos.size, state.selected, folded)) +
+                    if (folded) emptyList() else section.todos.map { Todo(it, section.kind, state.today) }
             }
         }
     }
@@ -47,6 +47,7 @@ sealed interface TodayItem {
 class TodayAdapter(
     private val onCheck: (TodoWithContext) -> Unit,
     private val onClick: (TodoWithContext) -> Unit,
+    private val onSectionClick: (SectionKind) -> Unit,
 ) : ListAdapter<TodayItem, RecyclerView.ViewHolder>(Diff) {
 
     override fun getItemViewType(position: Int) = when (getItem(position)) {
@@ -72,7 +73,7 @@ class TodayAdapter(
         }
     }
 
-    private class SectionVH(private val b: ItemTodaySectionBinding) : RecyclerView.ViewHolder(b.root) {
+    private inner class SectionVH(private val b: ItemTodaySectionBinding) : RecyclerView.ViewHolder(b.root) {
         fun bind(item: TodayItem.Section) {
             val ctx = b.root.context
             val (text, colorRes) = when (item.kind) {
@@ -88,6 +89,13 @@ class TodayAdapter(
             b.count.text = item.count.toString()
             b.count.setTextColor(color)
             b.count.backgroundTintList = ColorStateList.valueOf(GoalColors.tint(color))
+
+            // 머리를 누르면 접기/펼치기
+            b.chevron.rotation = if (item.collapsed) 0f else 180f
+            b.root.contentDescription = ctx.getString(
+                if (item.collapsed) R.string.today_section_expand else R.string.today_section_collapse, text,
+            )
+            b.root.setOnClickListener { onSectionClick(item.kind) }
         }
     }
 
@@ -112,7 +120,6 @@ class TodayAdapter(
             b.title.paintFlags = if (done) b.title.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
             else b.title.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
             b.title.setTextColor(ContextCompat.getColor(ctx, if (done) R.color.text_muted else R.color.text_primary))
-            b.priorityDot.isVisible = todo.priority == Priority.HIGH && !done
 
             b.goalDot.backgroundTintList = ColorStateList.valueOf(twc.goalColor)
             b.context.text = ctx.getString(R.string.today_context, twc.goalTitle, twc.chapterTitle)

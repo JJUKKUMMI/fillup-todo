@@ -103,7 +103,6 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.uiState.collect(::render) }
-                // TODO(Phase 2-8): 집중 완료 화면으로 교체
                 launch { viewModel.events.collect(::onTimerEvent) }
             }
         }

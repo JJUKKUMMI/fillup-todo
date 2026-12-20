@@ -25,12 +25,12 @@ class ActivityModelTest {
     private fun active(n: Int) = DayActivity(0, done = n)
     private val empty = DayActivity(0)
 
-    @Test fun `첫 칸은 26주 전 월요일, 마지막 칸은 오늘`() {
+    @Test fun `첫 칸은 26주 전 일요일, 마지막 칸은 오늘`() {
         val start = ActivityModel.rangeStart(today)
         assertEquals(0, DateUtils.weekdayIndex(start))
-        assertEquals(at(Calendar.JUNE, 22), start) // 12/14(월) 에서 25주 전
+        assertEquals(at(Calendar.JUNE, 21), start) // 12/13(일) 에서 25주 전
         val days = ActivityModel.days(start, today, emptyList(), emptyList())
-        assertEquals(25 * 7 + 6, days.size)
+        assertEquals(26 * 7, days.size) // 토요일까지 꽉 찬 26주
         assertEquals(today, days.last().date)
     }
 

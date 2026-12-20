@@ -50,6 +50,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         binding.fab.setOnClickListener { openAddGoal() }
         binding.btnAdd.setOnClickListener { openAddGoal() }
         binding.btnArchive.setOnClickListener { (activity as? GoalNavigator)?.openArchive() }
+        binding.btnSearch.setOnClickListener { (activity as? GoalNavigator)?.openSearch() }
 
         childFragmentManager.setFragmentResultListener(
             GoalAddBottomSheet.REQUEST_KEY, viewLifecycleOwner,
