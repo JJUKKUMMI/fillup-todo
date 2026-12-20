@@ -26,6 +26,11 @@
     <color name="goal_teal">#FF14B8A6</color>
     <color name="goal_blue">#FF3B82F6</color>
     <color name="goal_cyan">#FF06B6D4</color>
+    <color name="goal_lime">#FF84CC16</color>
+    <color name="goal_fuchsia">#FFD946EF</color>
+    <color name="goal_brown">#FFA16207</color>
+    <color name="goal_slate">#FF64748B</color>
+    <color name="goal_navy">#FF1E40AF</color>
 
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>

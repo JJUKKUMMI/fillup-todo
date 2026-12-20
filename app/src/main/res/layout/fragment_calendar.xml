@@ -122,20 +122,16 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
 
-            <!-- 이번 달 목표 범례 -->
-            <HorizontalScrollView
+            <!-- 이번 달 목표 범례: 많아지면 다음 줄로 넘어간다 -->
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/legend"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:id="@+id/legend"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="8dp" />
-            </HorizontalScrollView>
+                android:paddingHorizontal="8dp"
+                app:chipSpacingHorizontal="14dp"
+                app:chipSpacingVertical="6dp"
+                app:singleLine="false" />
         </LinearLayout>
 
         <!-- 선택한 날 -->
