@@ -9,4 +9,7 @@ interface GoalNavigator {
 
     /** 완료 목표 보관함 */
     fun openArchive()
+
+    /** 목표·할 일 검색 */
+    fun openSearch()
 }
