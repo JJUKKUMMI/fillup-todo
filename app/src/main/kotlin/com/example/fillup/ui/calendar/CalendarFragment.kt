@@ -26,6 +26,7 @@ import com.example.fillup.ui.common.tabSnackbar
 import com.example.fillup.ui.todo.TodoDetailBottomSheet
 import com.example.fillup.utils.DateUtils
 import com.example.fillup.utils.dp
+import com.google.android.material.datepicker.MaterialDatePicker
 import kotlinx.coroutines.launch
 
 /** 캘린더 탭 (시안 09): 월간 달력 + 선택한 날의 할 일·일정 */
@@ -62,6 +63,9 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
         binding.btnPrev.setOnClickListener { viewModel.moveMonth(-1) }
         binding.btnNext.setOnClickListener { viewModel.moveMonth(1) }
         binding.btnToday.setOnClickListener { viewModel.goToday() }
+        // 연·월 제목을 누르면 날짜를 골라 바로 이동
+        binding.month.setOnClickListener { openDatePicker() }
+        (childFragmentManager.findFragmentByTag(TAG_DATE_PICKER) as? MaterialDatePicker<*>)?.let(::attachDateListener)
         binding.btnAddEvent.setOnClickListener {
             if (childFragmentManager.findFragmentByTag(EventSheet.TAG) != null) return@setOnClickListener
             EventSheet.newEvent(viewModel.uiState.value.selected).show(childFragmentManager, EventSheet.TAG)
@@ -92,6 +96,22 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
         if (!hidden) viewModel.refreshToday()
+    }
+
+    private fun openDatePicker() {
+        if (childFragmentManager.findFragmentByTag(TAG_DATE_PICKER) != null) return
+        val picker = MaterialDatePicker.Builder.datePicker()
+            .setTitleText(R.string.calendar_jump)
+            .setSelection(DateUtils.localMidnightToUtc(viewModel.uiState.value.selected))
+            .build()
+        attachDateListener(picker)
+        picker.show(childFragmentManager, TAG_DATE_PICKER)
+    }
+
+    private fun attachDateListener(picker: MaterialDatePicker<*>) {
+        picker.addOnPositiveButtonClickListener { selection ->
+            (selection as? Long)?.let { viewModel.select(DateUtils.utcToLocalMidnight(it)) }
+        }
     }
 
     private fun buildWeekdayHeader() {
@@ -243,5 +263,6 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
     private companion object {
         const val MAX_ROWS = 6
         const val UNDO_DURATION_MS = 5_000
+        const val TAG_DATE_PICKER = "calendar_jump_picker"
     }
 }
