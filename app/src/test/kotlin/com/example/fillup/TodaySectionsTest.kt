@@ -67,11 +67,28 @@ class TodaySectionsTest {
         assertTrue(TodaySections.build(today, today, emptyList()).isEmpty())
     }
 
-    @Test fun `요일 줄은 월요일부터 7일이고 미완료 마감이 있는 날에 점이 찍힌다`() {
-        val week = TodaySections.week(today, today, listOf(todo(due = day(1)), todo(due = day(2), completedAt = today)))
+    @Test fun `요일 줄은 일요일부터 7일이고 미완료 마감이 있는 날에 점이 찍힌다`() {
+        val week = TodaySections.week(DateUtils.startOfWeek(today), today, today, listOf(todo(due = day(1)), todo(due = day(2), completedAt = today)))
         assertEquals(7, week.size)
-        assertEquals(day(-3), week.first().date) // 11/23 월요일
-        assertTrue(week[3].isToday && week[3].isSelected)
-        assertEquals(listOf(false, false, false, false, true, false, false), week.map { it.hasDue })
+        assertEquals(day(-4), week.first().date) // 11/22 일요일
+        assertTrue(week[4].isToday && week[4].isSelected)
+        assertEquals(listOf(false, false, false, false, false, true, false), week.map { it.hasDue })
+    }
+
+    @Test fun `다음 주로 넘기면 그 주 일요일을 고르고, 이번 주면 오늘을 고른다`() {
+        val thisWeek = DateUtils.startOfWeek(today)
+        val nextWeek = DateUtils.addDays(thisWeek, 7)
+        assertEquals(today, TodaySections.defaultSelection(thisWeek, today))
+        assertEquals(nextWeek, TodaySections.defaultSelection(nextWeek, today))
+
+        val week = TodaySections.week(nextWeek, today, nextWeek, emptyList())
+        assertEquals(day(3), week.first().date) // 11/29 일요일
+        assertTrue(week.none { it.isToday })
+        assertTrue(week.first().isSelected)
+    }
+
+    @Test fun `주 기간 표시는 달이 바뀌면 끝 날짜에도 월을 붙인다`() {
+        assertEquals("11월 22일 – 28일", TodaySections.weekRangeLabel(day(-4)))
+        assertEquals("11월 29일 – 12월 5일", TodaySections.weekRangeLabel(day(3)))
     }
 }

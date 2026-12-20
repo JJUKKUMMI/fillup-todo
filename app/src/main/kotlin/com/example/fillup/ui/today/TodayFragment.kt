@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -35,6 +36,7 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
     private val adapter = TodayAdapter(
         onCheck = { viewModel.toggleCompleted(it.todo) },
         onClick = ::openTodoDetail,
+        onSectionClick = { viewModel.toggleSection(it) },
     )
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -51,6 +53,10 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
             binding.week.addView(day.root)
             dayViews += day
         }
+
+        binding.btnPrevWeek.setOnClickListener { viewModel.moveWeek(-1) }
+        binding.btnNextWeek.setOnClickListener { viewModel.moveWeek(1) }
+        binding.btnToday.setOnClickListener { viewModel.goToday() }
 
         childFragmentManager.setFragmentResultListener(
             TodoDetailBottomSheet.REQUEST_KEY, viewLifecycleOwner,
@@ -92,6 +98,8 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
 
     private fun renderWeek(state: TodayUiState) {
         val ctx = requireContext()
+        binding.weekRange.text = TodaySections.weekRangeLabel(state.weekStart)
+        binding.btnToday.isVisible = !state.isCurrentWeek || state.selected != state.today
         val primary = ContextCompat.getColor(ctx, R.color.primary)
         val textPrimary = ContextCompat.getColor(ctx, R.color.text_primary)
         val white = ContextCompat.getColor(ctx, R.color.white)

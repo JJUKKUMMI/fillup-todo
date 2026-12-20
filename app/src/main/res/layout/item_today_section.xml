@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 오늘 탭 구역 머리: 누르면 접기/펼치기 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginTop="12dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
     android:gravity="center_vertical"
+    android:minHeight="44dp"
     android:orientation="horizontal"
-    android:paddingTop="20dp"
-    android:paddingBottom="4dp">
+    android:paddingVertical="4dp">
 
     <TextView
         android:id="@+id/title"
@@ -29,4 +35,19 @@
         android:textSize="11sp"
         android:textStyle="bold"
         tools:text="2" />
+
+    <View
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <ImageView
+        android:id="@+id/chevron"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginEnd="4dp"
+        android:importantForAccessibility="no"
+        android:rotation="180"
+        android:src="@drawable/ic_expand_more"
+        app:tint="@color/text_muted" />
 </LinearLayout>

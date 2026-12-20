@@ -19,19 +19,18 @@ object DateUtils {
             set(Calendar.MILLISECOND, 0)
         }.timeInMillis
 
-    /** 이번 주 월요일 00:00 */
+    /** 이번 주 일요일 00:00 (앱 전체에서 한 주는 일요일에 시작 — 캘린더와 같음) */
     fun startOfWeek(now: Long = System.currentTimeMillis()): Long {
         val cal = Calendar.getInstance().apply { timeInMillis = startOfToday(now) }
-        // Calendar.DAY_OF_WEEK: SUNDAY=1 .. SATURDAY=7 → 월요일 기준 0..6
-        val offset = (cal.get(Calendar.DAY_OF_WEEK) + 5) % 7
-        cal.add(Calendar.DAY_OF_YEAR, -offset)
+        cal.add(Calendar.DAY_OF_YEAR, -weekdayIndex(cal.timeInMillis))
         return cal.timeInMillis
     }
 
-    /** 월요일=0 .. 일요일=6 */
+    /** 일요일=0 .. 토요일=6 */
     fun weekdayIndex(time: Long): Int {
         val cal = Calendar.getInstance().apply { timeInMillis = time }
-        return (cal.get(Calendar.DAY_OF_WEEK) + 5) % 7
+        // Calendar.DAY_OF_WEEK: SUNDAY=1 .. SATURDAY=7
+        return cal.get(Calendar.DAY_OF_WEEK) - 1
     }
 
     /** 예: THU, NOV 26 */

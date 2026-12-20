@@ -18,7 +18,7 @@
     <string name="weekly_diff_up">지난주보다 +%d</string>
     <string name="weekly_diff_down">지난주보다 %d</string>
     <string name="weekly_diff_same">지난주와 같아요</string>
-    <string name="weekday_initials">MTWTFSS</string>
+    <string name="weekday_initials">SMTWTFS</string>
     <string name="ungrouped">그룹 없음</string>
     <string name="percent_format">%d%%</string>
     <string name="goal_meta_done">%1$d / %2$d 완료</string>
@@ -114,6 +114,10 @@
     <string name="today_section_due_today">오늘 마감</string>
     <string name="today_section_due_on">%s 마감</string>
     <string name="today_section_done">완료</string>
+    <string name="today_section_collapse">%s 접기</string>
+    <string name="today_section_expand">%s 펼치기</string>
+    <string name="today_prev_week">이전 주</string>
+    <string name="today_next_week">다음 주</string>
     <string name="today_yesterday">어제</string>
     <string name="today_days_ago">%d일 전</string>
     <string name="today_context">%1$s › %2$s</string>
@@ -263,7 +267,7 @@
     <string name="stats_chart_title">요일별 기록</string>
     <string name="stats_mode_done">할 일</string>
     <string name="stats_mode_focus">집중</string>
-    <string name="stats_weekdays">월화수목금토일</string>
+    <string name="stats_weekdays">일월화수목금토</string>
     <string name="stats_chart_description_done">요일별 완료한 할 일: %s</string>
     <string name="stats_chart_description_focus">요일별 집중 시간: %s</string>
     <string name="stats_focus_by_goal">목표별 집중 시간</string>

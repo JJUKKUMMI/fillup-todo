@@ -27,7 +27,7 @@ class StatsModelTest {
     private fun goal(id: Long, title: String, color: Int, order: Int = 0) =
         Goal(id = id, groupId = null, title = title, color = color, sortOrder = order)
 
-    @Test fun `요일 칸은 월요일 0부터 일요일 6, 범위 밖은 -1`() {
+    @Test fun `요일 칸은 주 시작일 0부터 6, 범위 밖은 -1`() {
         assertEquals(0, StatsModel.dayIndex(weekStart, at(23, 0)))
         assertEquals(6, StatsModel.dayIndex(weekStart, at(29, 23, 59)))
         assertEquals(-1, StatsModel.dayIndex(weekStart, at(22, 23, 59)))
