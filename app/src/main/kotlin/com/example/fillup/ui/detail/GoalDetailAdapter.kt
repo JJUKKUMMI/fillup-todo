@@ -2,6 +2,7 @@ package com.example.fillup.ui.detail
 
 import android.content.res.ColorStateList
 import android.graphics.Paint
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
@@ -213,10 +214,14 @@ class GoalDetailAdapter(private val callbacks: Callbacks) :
             b.btnClose.setOnClickListener { callbacks.onCloseAddTodo() }
             b.btnDue.setOnClickListener { callbacks.onPickNewTodoDue() }
             b.dueChip.setOnClickListener { callbacks.onClearNewTodoDue() }
-            // 하드웨어 Enter 는 이 콜백을 두 번 부를 수 있으므로, 빈 값일 때는 아무것도 하지 않는다
-            // (입력 줄 닫기는 X 버튼으로만). 입력 줄은 그대로 두고 다음 할 일을 이어서 입력한다.
-            b.input.setOnEditorActionListener { _, actionId, _ ->
-                if (actionId != EditorInfo.IME_ACTION_DONE) return@setOnEditorActionListener false
+            // 빈 값일 때는 아무것도 하지 않는다 (입력 줄 닫기는 X 버튼으로만).
+            // 입력 줄은 그대로 두고 다음 할 일을 이어서 입력한다.
+            b.input.setOnEditorActionListener { _, actionId, event ->
+                // 하드웨어 Enter(PC 키보드 등)는 IME_NULL + 키 이벤트로 누를 때·뗄 때 두 번 온다.
+                // 처리하지 않으면 TextView 가 '다음 칸'으로 포커스를 옮기려다 RecyclerView 안에서 앱이 죽는다.
+                val isEnterKey = event?.keyCode == KeyEvent.KEYCODE_ENTER
+                if (actionId != EditorInfo.IME_ACTION_DONE && !isEnterKey) return@setOnEditorActionListener false
+                if (isEnterKey && event?.action != KeyEvent.ACTION_DOWN) return@setOnEditorActionListener true
                 val text = b.input.text?.toString().orEmpty()
                 if (text.isNotBlank()) {
                     callbacks.onSubmitTodo(chapterId, text)

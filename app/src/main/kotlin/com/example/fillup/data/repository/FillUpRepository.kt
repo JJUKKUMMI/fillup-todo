@@ -52,10 +52,15 @@ class FillUpRepository(private val db: FillUpDatabase) {
     fun observeFocusSessions(from: Long, to: Long): Flow<List<FocusSession>> = focusDao.observeBetween(from, to)
     fun observeFocusSession(id: Long): Flow<FocusSession?> = focusDao.observe(id)
 
-    /** 세션 저장. 연결된 할 일이 있으면 목표 id 도 함께 기록 (목표별 집중 시간 통계용) */
+    /**
+     * 세션 저장. 연결된 할 일이 있으면 목표 id 도 함께 기록 (목표별 집중 시간 통계용).
+     * 타이머가 도는 동안 연결된 할 일이 삭제됐으면 할 일 연결 없이 시간만 기록한다
+     * (없는 할 일 id 를 넣으면 외래 키 오류로 앱이 죽는다).
+     */
     suspend fun saveFocusSession(session: FocusSession): Long {
         val goalId = session.todoId?.let { todoDao.goalIdOf(it) }
-        return focusDao.insert(session.copy(goalId = goalId))
+        val todoId = session.todoId.takeIf { goalId != null }
+        return focusDao.insert(session.copy(todoId = todoId, goalId = goalId))
     }
 
     // ── 캘린더 ────────────────────────────────────────────
