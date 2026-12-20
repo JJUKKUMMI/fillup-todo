@@ -45,9 +45,9 @@ object CalendarModel {
     /** 목표에 연결되지 않은 일정의 색 (유형별) */
     @ColorInt
     fun eventColor(event: EventWithGoal): Int = event.goalColor ?: when (event.event.type) {
-        EventType.EXAM -> GoalColors.palette[3] // rose
-        EventType.ASSIGNMENT -> GoalColors.palette[4] // orange
-        EventType.OTHER -> GoalColors.palette[8] // blue
+        EventType.EXAM -> GoalColors.ROSE
+        EventType.ASSIGNMENT -> GoalColors.ORANGE
+        EventType.OTHER -> GoalColors.BLUE
     }
 
     /** 화면에 보이는 첫 칸(이번 달 1일이 속한 주의 일요일) */

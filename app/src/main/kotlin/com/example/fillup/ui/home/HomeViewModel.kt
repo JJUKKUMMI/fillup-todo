@@ -91,7 +91,7 @@ class HomeViewModel(private val repository: FillUpRepository) : ViewModel() {
             items += HomeItem.GroupHeader(
                 groupId = null,
                 name = "",
-                color = GoalColors.palette.first(),
+                color = GoalColors.DEFAULT,
                 percent = toPercent(ProgressCalculator.average(ungrouped.map { it.progress })),
                 expanded = true,
             )

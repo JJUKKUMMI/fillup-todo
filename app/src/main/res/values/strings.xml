@@ -50,21 +50,21 @@
     <string name="state_selected">선택됨</string>
 
     <string-array name="goal_color_names">
-        <item>인디고</item>
-        <item>바이올렛</item>
-        <item>핑크</item>
         <item>로즈</item>
         <item>오렌지</item>
+        <item>앰버</item>
         <item>옐로</item>
-        <item>그린</item>
-        <item>틸</item>
-        <item>블루</item>
-        <item>시안</item>
         <item>라임</item>
+        <item>그린</item>
+        <item>에메랄드</item>
+        <item>틸</item>
+        <item>시안</item>
+        <item>스카이</item>
+        <item>블루</item>
+        <item>인디고</item>
+        <item>바이올렛</item>
         <item>푸시아</item>
-        <item>브라운</item>
-        <item>슬레이트</item>
-        <item>네이비</item>
+        <item>핑크</item>
     </string-array>
 
     <!-- 목표 상세 -->

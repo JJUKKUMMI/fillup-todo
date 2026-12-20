@@ -16,21 +16,21 @@
     <color name="danger">#FFF43F5E</color>
 
     <!-- ── 목표 색상 팔레트 (utils/GoalColors.kt 와 동일) ── -->
-    <color name="goal_indigo">#FF6366F1</color>
-    <color name="goal_violet">#FF8B5CF6</color>
-    <color name="goal_pink">#FFEC4899</color>
     <color name="goal_rose">#FFF43F5E</color>
     <color name="goal_orange">#FFF97316</color>
+    <color name="goal_amber">#FFF59E0B</color>
     <color name="goal_yellow">#FFEAB308</color>
-    <color name="goal_green">#FF22C55E</color>
-    <color name="goal_teal">#FF14B8A6</color>
-    <color name="goal_blue">#FF3B82F6</color>
-    <color name="goal_cyan">#FF06B6D4</color>
     <color name="goal_lime">#FF84CC16</color>
+    <color name="goal_green">#FF22C55E</color>
+    <color name="goal_emerald">#FF10B981</color>
+    <color name="goal_teal">#FF14B8A6</color>
+    <color name="goal_cyan">#FF06B6D4</color>
+    <color name="goal_sky">#FF0EA5E9</color>
+    <color name="goal_blue">#FF3B82F6</color>
+    <color name="goal_indigo">#FF6366F1</color>
+    <color name="goal_violet">#FF8B5CF6</color>
     <color name="goal_fuchsia">#FFD946EF</color>
-    <color name="goal_brown">#FFA16207</color>
-    <color name="goal_slate">#FF64748B</color>
-    <color name="goal_navy">#FF1E40AF</color>
+    <color name="goal_pink">#FFEC4899</color>
 
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
