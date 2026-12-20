@@ -10,7 +10,6 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.fillup.R
-import com.example.fillup.data.model.Priority
 import com.example.fillup.data.model.TodoWithContext
 import com.example.fillup.databinding.ItemTodayEmptyBinding
 import com.example.fillup.databinding.ItemTodaySectionBinding
@@ -112,7 +111,6 @@ class TodayAdapter(
             b.title.paintFlags = if (done) b.title.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
             else b.title.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
             b.title.setTextColor(ContextCompat.getColor(ctx, if (done) R.color.text_muted else R.color.text_primary))
-            b.priorityDot.isVisible = todo.priority == Priority.HIGH && !done
 
             b.goalDot.backgroundTintList = ColorStateList.valueOf(twc.goalColor)
             b.context.text = ctx.getString(R.string.today_context, twc.goalTitle, twc.chapterTitle)

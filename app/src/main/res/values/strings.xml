@@ -106,12 +106,7 @@
     <string name="field_memo_hint">자세한 내용을 적어 두세요</string>
     <string name="field_due">마감일</string>
     <string name="field_due_none">마감일 없음</string>
-    <string name="field_priority">우선순위</string>
     <string name="action_clear_due">마감일 지우기</string>
-    <string name="priority_high">높음</string>
-    <string name="priority_medium">보통</string>
-    <string name="priority_low">낮음</string>
-    <string name="priority_high_description">우선순위 높음</string>
     <string name="error_empty_todo_title">할 일 이름을 입력해 주세요</string>
 
     <!-- 오늘 -->

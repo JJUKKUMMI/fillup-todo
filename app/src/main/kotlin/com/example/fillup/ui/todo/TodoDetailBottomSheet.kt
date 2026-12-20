@@ -13,14 +13,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.fillup.R
-import com.example.fillup.data.model.Priority
 import com.example.fillup.databinding.SheetTodoDetailBinding
 import com.example.fillup.utils.DateUtils
 import com.example.fillup.utils.GoalColors
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.google.android.material.chip.Chip
 import com.google.android.material.datepicker.MaterialDatePicker
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -46,7 +44,6 @@ class TodoDetailBottomSheet : BottomSheetDialogFragment(R.layout.sheet_todo_deta
         binding.chapterBadge.setTextColor(goalColor)
         binding.chapterBadge.backgroundTintList = ColorStateList.valueOf(GoalColors.tint(goalColor))
 
-        setUpPriorityChips()
         binding.rowComplete.setOnClickListener { viewModel.toggleCompleted() }
         binding.due.setOnClickListener { openDatePicker() }
         binding.btnClearDue.setOnClickListener { viewModel.setDueDate(null) }
@@ -105,37 +102,6 @@ class TodoDetailBottomSheet : BottomSheetDialogFragment(R.layout.sheet_todo_deta
         binding.due.text = due?.let(DateUtils::monthDayWeek) ?: getString(R.string.field_due_none)
         binding.due.setTextColor(ContextCompat.getColor(ctx, if (due != null) R.color.text_primary else R.color.text_muted))
         binding.btnClearDue.isVisible = due != null
-
-        val chipId = when (state.priority) {
-            Priority.HIGH -> R.id.chip_high
-            Priority.MEDIUM -> R.id.chip_medium
-            Priority.LOW -> R.id.chip_low
-        }
-        if (binding.priorityGroup.checkedChipId != chipId) binding.priorityGroup.check(chipId)
-    }
-
-    private fun setUpPriorityChips() {
-        val ctx = requireContext()
-        val muted = ContextCompat.getColor(ctx, R.color.text_sub)
-        val surface2 = ContextCompat.getColor(ctx, R.color.surface2)
-        val checked = intArrayOf(android.R.attr.state_checked)
-        listOf(
-            binding.chipHigh to R.color.danger,
-            binding.chipMedium to R.color.primary,
-            binding.chipLow to R.color.goal_teal,
-        ).forEach { (chip: Chip, colorRes) ->
-            val color = ContextCompat.getColor(ctx, colorRes)
-            chip.chipBackgroundColor = ColorStateList(arrayOf(checked, intArrayOf()), intArrayOf(GoalColors.tint(color), surface2))
-            chip.setTextColor(ColorStateList(arrayOf(checked, intArrayOf()), intArrayOf(color, muted)))
-        }
-        binding.priorityGroup.setOnCheckedStateChangeListener { _, ids ->
-            val priority = when (ids.firstOrNull()) {
-                R.id.chip_high -> Priority.HIGH
-                R.id.chip_low -> Priority.LOW
-                else -> Priority.MEDIUM
-            }
-            viewModel.setPriority(priority)
-        }
     }
 
     private fun openDatePicker() {

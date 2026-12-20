@@ -11,7 +11,6 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.fillup.R
 import com.example.fillup.data.model.EventType
-import com.example.fillup.data.model.Priority
 import com.example.fillup.databinding.ItemTodayTodoBinding
 import com.example.fillup.utils.GoalColors
 
@@ -35,12 +34,11 @@ class CalendarEntryAdapter(
         val entry = getItem(position)
         val done = entry.done
 
-        val (title, color, context, priorityHigh) = when (entry) {
-            is CalendarEntry.TodoEntry -> Quad(
+        val (title, color, context) = when (entry) {
+            is CalendarEntry.TodoEntry -> Triple(
                 entry.item.todo.title,
                 entry.item.goalColor,
                 ctx.getString(R.string.today_context, entry.item.goalTitle, entry.item.chapterTitle),
-                entry.item.todo.priority == Priority.HIGH,
             )
             is CalendarEntry.EventEntry -> {
                 val typeName = ctx.getString(
@@ -50,11 +48,10 @@ class CalendarEntryAdapter(
                         EventType.OTHER -> R.string.event_type_other
                     },
                 )
-                Quad(
+                Triple(
                     entry.item.event.title,
                     CalendarModel.eventColor(entry.item),
                     entry.item.goalTitle?.let { ctx.getString(R.string.calendar_event_context, typeName, it) } ?: typeName,
-                    false,
                 )
             }
         }
@@ -79,7 +76,6 @@ class CalendarEntryAdapter(
         b.title.paintFlags = if (done) b.title.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
         else b.title.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
         b.title.setTextColor(ContextCompat.getColor(ctx, if (done) R.color.text_muted else R.color.text_primary))
-        b.priorityDot.isVisible = priorityHigh && !done
         b.goalDot.backgroundTintList = ColorStateList.valueOf(color)
         b.context.text = context
 
@@ -105,7 +101,6 @@ class CalendarEntryAdapter(
         }
     }
 
-    private data class Quad(val title: String, val color: Int, val context: String, val high: Boolean)
 
     private object Diff : DiffUtil.ItemCallback<CalendarEntry>() {
         override fun areItemsTheSame(o: CalendarEntry, n: CalendarEntry) = when {

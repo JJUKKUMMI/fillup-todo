@@ -6,7 +6,6 @@ import com.example.fillup.data.model.Chapter
 import com.example.fillup.data.model.EventType
 import com.example.fillup.data.model.Goal
 import com.example.fillup.data.model.GoalGroup
-import com.example.fillup.data.model.Priority
 import com.example.fillup.data.model.Todo
 import com.example.fillup.utils.GoalColors
 import java.util.Calendar
@@ -22,7 +21,6 @@ internal object SampleData {
         val title: String,
         val due: Long? = null,
         val done: Boolean = false,
-        val priority: Priority = Priority.MEDIUM,
     )
 
     suspend fun populate(db: FillUpDatabase) = db.withTransaction {
@@ -87,7 +85,7 @@ internal object SampleData {
             listOf(
                 T("최종 보고서 정리", dec(3), true),
                 T("발표 자료 만들기", dec(3)),
-                T("팀프로젝트 제출", dec(4), true, Priority.HIGH),
+                T("팀프로젝트 제출", dec(4), true),
             ),
         )
 
@@ -102,7 +100,7 @@ internal object SampleData {
         addChapter(
             db, trip, "짐 싸기", 1,
             listOf(
-                T("옷·세면도구 챙기기", dec(8), true, Priority.HIGH),
+                T("옷·세면도구 챙기기", dec(8), true),
                 T("충전기·멀티 어댑터", dec(8), true),
                 T("환전하기", dec(8)),
             ),
@@ -129,7 +127,6 @@ internal object SampleData {
                     // 마감일 저녁에 끝낸 것으로 기록 (통계·잔디에 그날로 잡힘)
                     completedAt = if (t.done) (t.due ?: System.currentTimeMillis()) + EVENING else null,
                     dueDate = t.due,
-                    priority = t.priority,
                     sortOrder = index,
                 ),
             )
