@@ -306,6 +306,9 @@
     <string name="group_delete_title">그룹을 삭제할까요?</string>
     <string name="group_delete_message">「%s」 그룹만 지워지고, 안에 있던 목표는 \'그룹 없음\'으로 남아요.</string>
     <string name="group_deleted">「%s」 그룹을 삭제했어요</string>
+    <string name="group_delete_with_goals">안에 있는 목표 %d개도 함께 삭제</string>
+    <string name="group_delete_with_goals_message">「%1$s」 그룹과 목표 %2$d개가 모두 삭제돼요. 목표 안의 챕터와 할 일도 함께 지워지고, 되돌릴 수 없어요.</string>
+    <string name="group_deleted_with_goals">「%1$s」 그룹과 목표 %2$d개를 삭제했어요</string>
     <string name="group_more_description">%s 그룹 메뉴</string>
     <string name="chapter_label_title">챕터 라벨</string>
     <string name="chapter_label_hint">예: 9장, 중간 (비우면 CH01)</string>

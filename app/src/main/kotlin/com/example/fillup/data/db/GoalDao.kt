@@ -49,4 +49,8 @@ interface GoalDao {
 
     @Delete
     suspend fun delete(goal: Goal)
+
+    /** 그룹 안의 목표(보관 안 한 것)를 지운다. 챕터·할 일은 CASCADE 로 같이 지워진다 */
+    @Query("DELETE FROM goals WHERE group_id = :groupId AND is_archived = 0")
+    suspend fun deleteActiveInGroup(groupId: Long)
 }

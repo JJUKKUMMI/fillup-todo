@@ -30,6 +30,8 @@ sealed interface HomeItem {
         @param:ColorInt val color: Int,
         val percent: Int,
         val expanded: Boolean,
+        /** 홈에 보이는(보관 안 한) 목표 수 */
+        val goalCount: Int = 0,
     ) : HomeItem {
         override val key = "group_${groupId ?: "none"}"
     }

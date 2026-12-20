@@ -63,6 +63,37 @@ class RepositoryTest {
         assertEquals(0, repo.observeActiveGoals().first().single().chapters.size)
     }
 
+    @Test fun deleteGroup_keepsGoalsAsUngrouped() = runBlocking {
+        val groupId = repo.addGroup("학기", 0)
+        repo.createGoal("시험", 0, GroupChoice.Existing(groupId), firstChapterTitle = "1장")
+        repo.deleteGroup(repo.getGroups().single())
+        assertEquals(0, repo.getGroups().size)
+        assertNull(repo.observeActiveGoals().first().single().goal.groupId)
+    }
+
+    @Test fun deleteGroup_withGoals_deletesActiveGoalsOnly() = runBlocking {
+        val groupId = repo.addGroup("학기", 0)
+        val otherGroupId = repo.addGroup("개인", 1)
+        val active = repo.createGoal("시험", 0, GroupChoice.Existing(groupId), firstChapterTitle = "1장")
+        val archived = repo.createGoal("지난 과제", 0, GroupChoice.Existing(groupId), firstChapterTitle = "")
+        repo.archiveGoal(archived)
+        repo.createGoal("여행", 1, GroupChoice.Existing(otherGroupId), firstChapterTitle = "")
+        val chapterId = repo.observeGoal(active).first()!!.sortedChapters.single().chapter.id
+        repo.addTodo(chapterId, "요약 정리")
+
+        repo.deleteGroup(repo.getGroups().first { it.id == groupId }, withGoals = true)
+
+        // 그 그룹의 목표와 안의 할 일은 지워지고, 다른 그룹의 목표는 남는다
+        assertNull(repo.observeGoal(active).first())
+        assertEquals(0, repo.observeAllTodos().first().size)
+        assertEquals(listOf("여행"), repo.observeActiveGoals().first().map { it.goal.title })
+        // 보관함의 목표는 지우지 않고 '그룹 없음' 으로 남긴다
+        val kept = repo.observeArchivedGoals().first().single().goal
+        assertEquals("지난 과제", kept.title)
+        assertNull(kept.groupId)
+        assertEquals(listOf("개인"), repo.getGroups().map { it.name })
+    }
+
     @Test fun suggestGoalColor_picksLeastUsed() = runBlocking {
         val palette = listOf(1, 2, 3)
         assertEquals(1, repo.suggestGoalColor(palette))
