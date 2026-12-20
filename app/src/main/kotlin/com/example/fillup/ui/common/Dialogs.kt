@@ -16,9 +16,13 @@ fun showTextInputDialog(
     @StringRes positive: Int,
     initial: String = "",
     @StringRes hint: Int? = null,
+    /** true 면 빈 값도 확인 가능 (예: 라벨 지우기) */
+    allowEmpty: Boolean = false,
+    maxLength: Int? = null,
     onConfirm: (String) -> Unit,
 ) {
     val binding = DialogTextInputBinding.inflate(LayoutInflater.from(context))
+    maxLength?.let { binding.input.filters = arrayOf(android.text.InputFilter.LengthFilter(it)) }
     binding.input.setText(initial)
     binding.input.setSelection(initial.length)
     hint?.let { binding.input.setHint(it) }
@@ -34,7 +38,7 @@ fun showTextInputDialog(
     var confirmed = false
     fun confirm() {
         val text = binding.input.text?.toString()?.trim().orEmpty()
-        if (text.isEmpty() || confirmed) return
+        if ((text.isEmpty() && !allowEmpty) || confirmed) return
         confirmed = true
         onConfirm(text)
         dialog.dismiss()

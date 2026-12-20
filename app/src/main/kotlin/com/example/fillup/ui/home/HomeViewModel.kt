@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.fillup.FillUpApp
+import com.example.fillup.data.model.Goal
 import com.example.fillup.data.model.GoalGroup
 import com.example.fillup.data.model.GoalWithChapters
 import com.example.fillup.data.repository.FillUpRepository
@@ -40,6 +41,30 @@ class HomeViewModel(private val repository: FillUpRepository) : ViewModel() {
     fun onGroupHeaderClick(header: HomeItem.GroupHeader) {
         val groupId = header.groupId ?: return
         viewModelScope.launch { repository.setGroupExpanded(groupId, !header.expanded) }
+    }
+
+    fun updateGroup(groupId: Long, name: String, color: Int) {
+        if (name.isBlank()) return
+        viewModelScope.launch {
+            val group = repository.getGroups().firstOrNull { it.id == groupId } ?: return@launch
+            repository.updateGroup(group, name, color)
+        }
+    }
+
+    /** 그룹만 지우고 안의 목표는 '그룹 없음' 으로 남긴다 (SET_NULL) */
+    fun deleteGroup(groupId: Long) {
+        viewModelScope.launch {
+            val group = repository.getGroups().firstOrNull { it.id == groupId } ?: return@launch
+            repository.deleteGroup(group)
+        }
+    }
+
+    fun archiveGoal(goalId: Long) {
+        viewModelScope.launch { repository.archiveGoal(goalId) }
+    }
+
+    fun deleteGoal(goal: Goal) {
+        viewModelScope.launch { repository.deleteGoal(goal) }
     }
 
     private fun buildItems(groups: List<GoalGroup>, goals: List<GoalWithChapters>): List<HomeItem> {

@@ -72,7 +72,6 @@
     <string name="action_save">저장</string>
     <string name="action_undo">되돌리기</string>
     <string name="detail_total_progress">전체 진행률</string>
-    <string name="detail_chapter_badge">CH%02d</string>
     <string name="detail_chapter_done">완료</string>
     <string name="detail_due_dday">D-%d</string>
     <string name="detail_due_today">오늘 마감</string>
@@ -100,7 +99,7 @@
 
     <!-- 할 일 상세 -->
     <string name="todo_detail_title">할 일 상세</string>
-    <string name="todo_chapter_badge">CH%1$02d · %2$s</string>
+    <string name="todo_chapter_badge">%1$s · %2$s</string>
     <string name="todo_mark_complete">완료로 표시</string>
     <string name="todo_completed">완료됨 · 눌러서 취소</string>
     <string name="field_title">제목</string>
@@ -295,6 +294,18 @@
     <string name="activity_day_done">할 일 %d개</string>
     <string name="activity_day_focus">집중 %s</string>
     <string name="activity_description">활동 기록. 최근 6개월 중 %1$d일 활동, 현재 연속 %2$d일. 칸을 누르면 그날 기록을 볼 수 있어요</string>
+
+    <!-- 목표·그룹·챕터 수정 -->
+    <string name="goal_edit_title">목표 수정</string>
+    <string name="goal_edit_subtitle">이름·색상·그룹·라벨·마감일을 바꿀 수 있어요.</string>
+    <string name="goal_edited">목표를 수정했어요</string>
+    <string name="group_edit_title">그룹 수정</string>
+    <string name="group_delete">그룹 삭제</string>
+    <string name="group_delete_title">그룹을 삭제할까요?</string>
+    <string name="group_delete_message">「%s」 그룹만 지워지고, 안에 있던 목표는 \'그룹 없음\'으로 남아요.</string>
+    <string name="group_deleted">「%s」 그룹을 삭제했어요</string>
+    <string name="chapter_label_title">챕터 라벨</string>
+    <string name="chapter_label_hint">예: 9장, 중간 (비우면 CH01)</string>
 
     <!-- 완료 목표 보관함 -->
     <string name="archive_title">보관함</string>

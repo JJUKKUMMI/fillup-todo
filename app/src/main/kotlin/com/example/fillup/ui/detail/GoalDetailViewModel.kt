@@ -53,7 +53,11 @@ class GoalDetailViewModel(
         val progress = ProgressCalculator.calculate(data)
         val chapters = data.sortedChapters
         val items = mutableListOf<GoalDetailItem>()
-        items += GoalDetailItem.Summary(data.goal, progress, chapters.map { it.chapter.title })
+        items += GoalDetailItem.Summary(
+            data.goal, progress,
+            chapterTitles = chapters.map { it.chapter.title },
+            chapterBadges = chapters.mapIndexed { i, c -> GoalDetailItem.chapterBadge(c.chapter, i + 1) },
+        )
 
         chapters.forEachIndexed { index, cwt ->
             items += GoalDetailItem.ChapterHeader(
@@ -115,17 +119,16 @@ class GoalDetailViewModel(
         viewModelScope.launch { repository.renameChapter(chapter, title) }
     }
 
+    fun setChapterLabel(chapter: Chapter, label: String) {
+        viewModelScope.launch { repository.setChapterLabel(chapter, label) }
+    }
+
     fun deleteChapter(chapter: Chapter) {
         if (editingChapterId.value == chapter.id) editingChapterId.value = null
         viewModelScope.launch { repository.deleteChapter(chapter) }
     }
 
     // ── 목표 ──────────────────────────────────────────────
-    fun renameGoal(title: String) {
-        val goal = (uiState.value as? GoalDetailUiState.Content)?.goal ?: return
-        if (title.isBlank()) return
-        viewModelScope.launch { repository.renameGoal(goal, title) }
-    }
 
     // 상세 화면이 곧 닫히므로 viewModelScope 가 아니라 앱 범위에서 저장
     fun archiveGoal() {

@@ -24,6 +24,7 @@ import com.example.fillup.databinding.FragmentGoalDetailBinding
 import com.example.fillup.ui.common.AppMessenger
 import com.example.fillup.ui.common.showConfirmDialog
 import com.example.fillup.ui.common.showTextInputDialog
+import com.example.fillup.ui.home.GoalAddBottomSheet
 import com.example.fillup.ui.todo.TodoDetailBottomSheet
 import com.example.fillup.utils.ProgressCell
 import com.example.fillup.utils.hideKeyboard
@@ -81,6 +82,11 @@ class GoalDetailFragment : Fragment(R.layout.fragment_goal_detail), GoalDetailAd
                 .firstNotNullOfOrNull { (it as? GoalDetailItem.TodoRow)?.todo?.takeIf { t -> t.id == todoId } }
                 ?.let(::deleteWithUndo)
         }
+        childFragmentManager.setFragmentResultListener(
+            GoalAddBottomSheet.REQUEST_KEY, viewLifecycleOwner,
+        ) { _, _ ->
+            Snackbar.make(binding.root, R.string.goal_edited, Snackbar.LENGTH_SHORT).show()
+        }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -133,15 +139,16 @@ class GoalDetailFragment : Fragment(R.layout.fragment_goal_detail), GoalDetailAd
         val content = viewModel.uiState.value as? GoalDetailUiState.Content ?: return
         val archived = content.goal.isArchived
         PopupMenu(requireContext(), anchor).apply {
-            menu.add(0, MENU_RENAME, 0, R.string.action_rename)
+            menu.add(0, MENU_EDIT, 0, R.string.goal_edit_title)
             menu.add(0, MENU_ARCHIVE, 1, if (archived) R.string.archive_restore else R.string.archive_action)
             menu.add(0, MENU_DELETE, 2, R.string.action_delete)
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
-                    MENU_RENAME -> showTextInputDialog(
-                        requireContext(), R.string.goal_rename_title, R.string.action_save,
-                        initial = content.goal.title,
-                    ) { viewModel.renameGoal(it) }
+                    MENU_EDIT -> {
+                        if (childFragmentManager.findFragmentByTag(GoalAddBottomSheet.TAG) == null) {
+                            GoalAddBottomSheet.edit(content.goal.id).show(childFragmentManager, GoalAddBottomSheet.TAG)
+                        }
+                    }
                     MENU_ARCHIVE -> if (archived) unarchiveAndClose() else archiveAndClose()
                     MENU_DELETE -> showConfirmDialog(
                         requireContext(),
@@ -209,7 +216,7 @@ class GoalDetailFragment : Fragment(R.layout.fragment_goal_detail), GoalDetailAd
             .firstOrNull { it.chapter.id == todo.chapterId } ?: return
         TodoDetailBottomSheet.newInstance(
             todoId = todo.id,
-            chapterLabel = getString(R.string.todo_chapter_badge, header.number, header.chapter.title),
+            chapterLabel = getString(R.string.todo_chapter_badge, header.badge, header.chapter.title),
             color = header.color,
         ).show(childFragmentManager, TodoDetailBottomSheet.TAG)
     }
@@ -226,13 +233,22 @@ class GoalDetailFragment : Fragment(R.layout.fragment_goal_detail), GoalDetailAd
     override fun onChapterMenu(chapter: Chapter, anchor: View) {
         PopupMenu(requireContext(), anchor).apply {
             menu.add(0, MENU_RENAME, 0, R.string.action_rename)
-            menu.add(0, MENU_DELETE, 1, R.string.action_delete)
+            menu.add(0, MENU_LABEL, 1, R.string.chapter_label_title)
+            menu.add(0, MENU_DELETE, 2, R.string.action_delete)
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
                     MENU_RENAME -> showTextInputDialog(
                         requireContext(), R.string.chapter_rename_title, R.string.action_save,
                         initial = chapter.title,
                     ) { viewModel.renameChapter(chapter, it) }
+                    // 비우고 저장하면 CH01 처럼 순서 표시로 돌아간다
+                    MENU_LABEL -> showTextInputDialog(
+                        requireContext(), R.string.chapter_label_title, R.string.action_save,
+                        initial = chapter.label.orEmpty(),
+                        hint = R.string.chapter_label_hint,
+                        allowEmpty = true,
+                        maxLength = CHAPTER_LABEL_MAX,
+                    ) { viewModel.setChapterLabel(chapter, it) }
                     MENU_DELETE -> {
                         val todoCount = adapter.currentList.count {
                             it is GoalDetailItem.TodoRow && it.todo.chapterId == chapter.id
@@ -300,6 +316,9 @@ class GoalDetailFragment : Fragment(R.layout.fragment_goal_detail), GoalDetailAd
         private const val MENU_RENAME = 1
         private const val MENU_DELETE = 2
         private const val MENU_ARCHIVE = 3
+        private const val MENU_EDIT = 4
+        private const val MENU_LABEL = 5
+        private const val CHAPTER_LABEL_MAX = 8
         private const val UNDO_DURATION_MS = 5_000
 
         fun newInstance(goalId: Long, focusChapterId: Long?) = GoalDetailFragment().apply {

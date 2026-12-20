@@ -100,7 +100,7 @@ class GoalDetailAdapter(private val callbacks: Callbacks) :
             item.chapterTitles.forEachIndexed { i, title ->
                 b.chapterLabels.addView(
                     TextView(ctx).apply {
-                        text = ctx.getString(R.string.detail_chapter_badge, i + 1)
+                        text = item.chapterBadges.getOrNull(i).orEmpty()
                         contentDescription = title
                         textSize = 10f
                         setTextColor(ContextCompat.getColor(ctx, R.color.text_muted))
@@ -138,7 +138,7 @@ class GoalDetailAdapter(private val callbacks: Callbacks) :
         fun bind(item: GoalDetailItem.ChapterHeader) {
             val ctx = b.root.context
             val color = item.color
-            b.badge.text = ctx.getString(R.string.detail_chapter_badge, item.number)
+            b.badge.text = item.badge
             b.badge.setTextColor(color)
             b.badge.backgroundTintList = ColorStateList.valueOf(GoalColors.tint(color))
             b.title.text = item.chapter.title

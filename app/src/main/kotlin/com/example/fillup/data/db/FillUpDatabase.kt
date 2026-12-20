@@ -19,13 +19,14 @@ import kotlinx.coroutines.launch
 
 @Database(
     entities = [GoalGroup::class, Goal::class, Chapter::class, Todo::class, FocusSession::class, TimerPreset::class, CalendarEvent::class],
-    // v2: 집중 세션 / v3: 내 타이머 + 세션 label / v4: 캘린더 일정 / v5: 목표 보관 시각 (모두 자동 마이그레이션)
-    version = 5,
+    // v2: 집중 세션 / v3: 내 타이머 + 세션 label / v4: 캘린더 일정 / v5: 목표 보관 시각 / v6: 챕터 라벨 (모두 자동 마이그레이션)
+    version = 6,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
         AutoMigration(from = 4, to = 5),
+        AutoMigration(from = 5, to = 6),
     ],
     exportSchema = true,
 )

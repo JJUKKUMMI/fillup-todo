@@ -16,6 +16,7 @@
             android:layout_height="wrap_content" />
 
         <TextView
+            android:id="@+id/sheet_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/goal_add_title"
@@ -23,6 +24,7 @@
             android:textSize="22sp" />
 
         <TextView
+            android:id="@+id/sheet_subtitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
@@ -143,31 +145,77 @@
                 android:maxLines="1" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- 첫 챕터 -->
+        <!-- 마감일 (선택) -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:labelFor="@id/input_chapter"
-            android:text="@string/field_first_chapter"
+            android:text="@string/field_due"
             android:textAppearance="@style/TextAppearance.FillUp.FieldLabel" />
 
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.FillUp.TextField"
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_add_row">
+
+            <TextView
+                android:id="@+id/due"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:paddingStart="14dp"
+                android:paddingEnd="40dp"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp" />
+
+            <ImageButton
+                android:id="@+id/btn_clear_due"
+                android:layout_width="40dp"
+                android:layout_height="48dp"
+                android:layout_gravity="end"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/action_clear_due"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_close"
+                android:visibility="gone"
+                app:tint="@color/text_muted" />
+        </FrameLayout>
+
+        <!-- 첫 챕터 (새 목표일 때만) -->
+        <LinearLayout
+            android:id="@+id/chapter_section"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp">
+            android:orientation="vertical">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/input_chapter"
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:labelFor="@id/input_chapter"
+                android:text="@string/field_first_chapter"
+                android:textAppearance="@style/TextAppearance.FillUp.FieldLabel" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.FillUp.TextField"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/field_first_chapter_hint"
-                android:imeOptions="actionDone"
-                android:inputType="textCapSentences"
-                android:maxLength="40"
-                android:maxLines="1" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_marginTop="8dp">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/input_chapter"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/field_first_chapter_hint"
+                    android:imeOptions="actionDone"
+                    android:inputType="textCapSentences"
+                    android:maxLength="40"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </LinearLayout>
 
         <!-- 버튼 -->
         <LinearLayout

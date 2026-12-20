@@ -18,6 +18,8 @@ sealed interface GoalDetailItem {
         val goal: Goal,
         val progress: GoalProgress,
         val chapterTitles: List<String>,
+        /** 바 아래에 보이는 챕터 라벨 (사용자 라벨 또는 CH01 …) */
+        val chapterBadges: List<String>,
     ) : GoalDetailItem {
         override val key = "summary"
     }
@@ -30,6 +32,13 @@ sealed interface GoalDetailItem {
         @param:ColorInt val color: Int,
     ) : GoalDetailItem {
         override val key = "chapter_${chapter.id}"
+        val badge: String get() = chapterBadge(chapter, number)
+    }
+
+    companion object {
+        /** 챕터 라벨: 사용자가 정한 라벨이 있으면 그것, 없으면 순서대로 CH01, CH02 … */
+        fun chapterBadge(chapter: Chapter, number: Int): String =
+            chapter.label ?: String.format(java.util.Locale.US, "CH%02d", number)
     }
 
     data class TodoRow(
