@@ -13,6 +13,8 @@ import com.example.fillup.data.repository.FillUpRepository
 import com.example.fillup.utils.DateUtils
 import com.example.fillup.utils.GoalColors
 import com.example.fillup.utils.ProgressCalculator
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -36,7 +38,8 @@ class HomeViewModel(private val repository: FillUpRepository) : ViewModel() {
             items = buildItems(groups, goals),
             isLoading = false,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+    }.flowOn(Dispatchers.Default) // 목록·통계 계산은 메인 스레드 밖에서
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
     fun onGroupHeaderClick(header: HomeItem.GroupHeader) {
         val groupId = header.groupId ?: return

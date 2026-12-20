@@ -89,7 +89,7 @@ class GoalDetailFragment : Fragment(R.layout.fragment_goal_detail), GoalDetailAd
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewModel.uiState.collect(::render)
             }
         }

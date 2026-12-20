@@ -9,6 +9,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.fillup.FillUpApp
 import com.example.fillup.data.repository.FillUpRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -33,7 +35,8 @@ class SearchViewModel(
         repository.observeAllTodos(),
     ) { q, goals, todos ->
         SearchUiState(q, SearchModel.search(q, goals, todos), isLoading = false)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SearchUiState())
+    }.flowOn(Dispatchers.Default) // 목록·통계 계산은 메인 스레드 밖에서
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SearchUiState())
 
     fun setQuery(text: String) {
         savedState[KEY_QUERY] = text

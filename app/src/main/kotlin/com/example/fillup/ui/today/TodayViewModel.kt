@@ -9,7 +9,9 @@ import com.example.fillup.FillUpApp
 import com.example.fillup.data.model.Todo
 import com.example.fillup.data.repository.FillUpRepository
 import com.example.fillup.utils.DateUtils
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -64,6 +66,7 @@ class TodayViewModel(private val repository: FillUpRepository) : ViewModel() {
                 isLoading = false,
             )
         }
+        .flowOn(Dispatchers.Default) // 목록·통계 계산은 메인 스레드 밖에서
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodayUiState())
 
     /** 자정이 지난 뒤 앱으로 돌아왔을 때 '오늘'을 갱신 */

@@ -48,7 +48,7 @@ class ArchiveFragment : Fragment(R.layout.fragment_archive) {
         binding.btnBack.setOnClickListener { parentFragmentManager.popBackStack() }
 
         viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewModel.uiState.collect { state ->
                     adapter.submitList(state.goals)
                     binding.count.text = getString(R.string.archive_count, state.goals.size)

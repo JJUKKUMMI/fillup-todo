@@ -11,6 +11,8 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
+import androidx.fragment.app.FragmentTransaction
+import androidx.lifecycle.Lifecycle
 import com.example.fillup.databinding.ActivityMainBinding
 import com.example.fillup.ui.calendar.CalendarFragment
 import com.example.fillup.ui.archive.ArchiveFragment
@@ -116,7 +118,7 @@ class MainActivity : AppCompatActivity(), GoalNavigator, AppMessenger {
         fm.commit {
             setReorderingAllowed(true)
             setCustomAnimations(R.anim.slide_in_right, R.anim.fade_out, R.anim.fade_in, R.anim.slide_out_right)
-            fm.fragments.filter { it.id == R.id.fragment_container && !it.isHidden }.forEach { hide(it) }
+            fm.fragments.filter { it.id == R.id.fragment_container && !it.isHidden }.forEach { pause(it) }
             add(R.id.fragment_container, fragment, tag)
             addToBackStack(tag)
         }
@@ -146,13 +148,14 @@ class MainActivity : AppCompatActivity(), GoalNavigator, AppMessenger {
         fm.commit {
             setReorderingAllowed(true)
             Tab.entries.forEach { other ->
-                if (other != tab) fm.findFragmentByTag(other.tag)?.let { hide(it) }
+                if (other != tab) fm.findFragmentByTag(other.tag)?.let { pause(it) }
             }
             val existing = fm.findFragmentByTag(tab.tag)
             if (existing == null) {
                 add(R.id.fragment_container, createFragment(tab), tab.tag)
             } else {
                 show(existing)
+                setMaxLifecycle(existing, Lifecycle.State.RESUMED)
             }
         }
     }
@@ -164,4 +167,15 @@ class MainActivity : AppCompatActivity(), GoalNavigator, AppMessenger {
         Tab.CALENDAR -> CalendarFragment()
         Tab.STATS -> StatsFragment()
     }
+}
+
+/**
+ * 화면을 숨기면서 STARTED 까지만 두고 RESUMED 는 빼앗는다.
+ * 탭 화면들은 RESUMED 일 때만 데이터를 받으므로, 숨겨진 탭이 뒤에서 계산·그리기를 계속하지 않는다.
+ * (CREATED 로 내리면 뷰가 파괴돼 스크롤 위치가 사라지므로 STARTED 로 둔다.)
+ * back stack 으로 되돌리면 setMaxLifecycle 도 함께 되돌아간다.
+ */
+private fun FragmentTransaction.pause(fragment: Fragment) {
+    hide(fragment)
+    setMaxLifecycle(fragment, Lifecycle.State.STARTED)
 }

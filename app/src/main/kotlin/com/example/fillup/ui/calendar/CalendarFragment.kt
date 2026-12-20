@@ -82,7 +82,7 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewModel.uiState.collect(::render)
             }
         }
