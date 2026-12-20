@@ -10,6 +10,8 @@ import com.example.fillup.data.model.Goal
 import com.example.fillup.data.repository.FillUpRepository
 import com.example.fillup.utils.GoalProgress
 import com.example.fillup.utils.ProgressCalculator
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -30,6 +32,7 @@ class ArchiveViewModel(private val repository: FillUpRepository) : ViewModel() {
         .map { list ->
             ArchiveUiState(list.map { ArchivedGoal(it.goal, ProgressCalculator.calculate(it)) }, isLoading = false)
         }
+        .flowOn(Dispatchers.Default) // 목록·통계 계산은 메인 스레드 밖에서
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ArchiveUiState())
 
     fun unarchive(goal: Goal) {

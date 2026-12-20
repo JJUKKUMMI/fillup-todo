@@ -101,28 +101,23 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 launch { viewModel.uiState.collect(::render) }
                 launch { viewModel.events.collect(::onTimerEvent) }
             }
         }
     }
 
-    override fun onStart() {
-        super.onStart()
+    // 숨겨진 탭은 STARTED 까지만 올라오므로(MainActivity) RESUMED = 화면에 보이는 중
+    override fun onResume() {
+        super.onResume()
         viewModel.refreshToday()
-        viewModel.setScreenVisible(!isHidden)
+        viewModel.setScreenVisible(true)
     }
 
-    override fun onStop() {
+    override fun onPause() {
         viewModel.setScreenVisible(false)
-        super.onStop()
-    }
-
-    override fun onHiddenChanged(hidden: Boolean) {
-        super.onHiddenChanged(hidden)
-        viewModel.setScreenVisible(!hidden && isResumed)
-        if (!hidden) viewModel.refreshToday()
+        super.onPause()
     }
 
     private fun render(state: FocusUiState) {

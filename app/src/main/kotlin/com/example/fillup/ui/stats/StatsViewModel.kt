@@ -9,7 +9,9 @@ import com.example.fillup.FillUpApp
 import com.example.fillup.data.repository.FillUpRepository
 import com.example.fillup.utils.DateUtils
 import com.example.fillup.utils.ProgressCalculator
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -106,7 +108,8 @@ class StatsViewModel(private val repository: FillUpRepository) : ViewModel() {
 
     val uiState: StateFlow<StatsUiState> = combine(baseState, activity, selectedDay) { base, act, selected ->
         base.copy(activity = act, activitySelected = selected)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StatsUiState())
+    }.flowOn(Dispatchers.Default) // 목록·통계 계산은 메인 스레드 밖에서
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StatsUiState())
 
     /** 잔디 칸 선택 (같은 날을 다시 누르면 해제 → 오늘) */
     fun selectActivityDay(date: Long) {
